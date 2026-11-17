@@ -57,7 +57,7 @@ export default class CanvasRecorder<Options extends RecordingOptions> {
   private timerId: number;
 
   protected renderFrameCallback: (frame: number) => Promise<void>;
-  protected getCanvas: () => HTMLCanvasElement;
+  protected getCanvas: () => HTMLCanvasElement | OffscreenCanvas;
   protected options: Options;
 
   /**
@@ -65,7 +65,11 @@ export default class CanvasRecorder<Options extends RecordingOptions> {
    * @param getCanvas A callback to fetch the current canvas.
    * @param options Configurable options for the recording.
    */
-  constructor(renderFrame: (frame: number) => Promise<void>, getCanvas: () => HTMLCanvasElement, options: Options) {
+  constructor(
+    renderFrame: (frame: number) => Promise<void>,
+    getCanvas: () => HTMLCanvasElement | OffscreenCanvas,
+    options: Options
+  ) {
     if (new.target === CanvasRecorder) {
       throw new TypeError("CanvasRecorder is an abstract class. Do not construct instances of it directly!");
     }

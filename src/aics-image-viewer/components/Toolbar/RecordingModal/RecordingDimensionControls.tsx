@@ -1,5 +1,5 @@
 import type { View3d } from "@aics/vole-core";
-import { AlertOutlined, LockOutlined, UnlockOutlined, WarningOutlined } from "@ant-design/icons";
+import { LockOutlined, UnlockOutlined, WarningOutlined } from "@ant-design/icons";
 import { Button, Card, InputNumber, Space, Tooltip } from "antd";
 import React, { type ReactElement, useCallback, useEffect, useRef, useState } from "react";
 

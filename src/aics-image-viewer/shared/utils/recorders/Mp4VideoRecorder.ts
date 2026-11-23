@@ -1,5 +1,7 @@
 import { BufferTarget, CanvasSource, getFirstEncodableVideoCodec, Mp4OutputFormat, Output, Quality } from "mediabunny";
 
+import { VideoQuality } from "../../../components/Toolbar/RecordingModal/types";
+
 import CanvasRecorder, { DEFAULT_RECORDING_OPTIONS, type RecordingOptions } from "./CanvasRecorder";
 
 export enum VideoBitrate {
@@ -12,13 +14,14 @@ export type VideoRecordingOptions = RecordingOptions & {
   /** Frames per second for video output. Default is 30 fps.*/
   fps: number;
   /** Average video bitrate in bits/second. */
-  bitrate: number;
+  // bitrate: number;
+  quality: VideoQuality;
 };
 
 const DEFAULT_OPTIONS: VideoRecordingOptions = {
   ...DEFAULT_RECORDING_OPTIONS,
   fps: 30,
-  bitrate: 10e6,
+  quality: VideoQuality.MEDIUM,
 };
 
 /**
@@ -50,7 +53,7 @@ export default class Mp4VideoRecorder extends CanvasRecorder<VideoRecordingOptio
     const codec = await getFirstEncodableVideoCodec(["avc", "av1", "vp9"], {
       width: this.getCanvas().width,
       height: this.getCanvas().height,
-      quality: new Quality({ bitrate: this.options.bitrate }),
+      quality: new Quality(this.options.quality),
     });
     if (!codec) {
       throw new Error("No encodable video codec found.");
@@ -58,7 +61,7 @@ export default class Mp4VideoRecorder extends CanvasRecorder<VideoRecordingOptio
 
     this.videoSource = new CanvasSource(this.getCanvas(), {
       codec: codec,
-      quality: new Quality({ bitrate: this.options.bitrate }),
+      quality: new Quality(this.options.quality),
       // Video compression works by recording changes from one frame to the next. Keyframes
       // have the full frame data saved, so adding them in ensures a smaller drop in frame
       // quality. See https://en.wikipedia.org/wiki/Key_frame for more details.

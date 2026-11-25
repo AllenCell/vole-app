@@ -1,3 +1,5 @@
+import { FOOTER_FONT_SIZE_PX, FOOTER_HEIGHT_PX } from "./constants";
+
 export type CanvasOverlayOptions = {
   source: {
     setFrame: (frame: number) => Promise<void>;
@@ -9,6 +11,12 @@ export type CanvasOverlayOptions = {
      * the top left corner.
      */
     offsetPx: [number, number];
+  };
+  footer: {
+    timestamp: {
+      visible: boolean;
+      getText: (frame: number) => string;
+    };
   };
 };
 
@@ -22,10 +30,38 @@ export default class CanvasOverlayRenderer {
   constructor(private options: CanvasOverlayOptions) {
     // TODO: When footer is enabled, resize the offscreen canvas to account for
     // it (e.g. add height).
-    this.offscreenCanvas = new OffscreenCanvas(options.source.dimensionsPx[0], options.source.dimensionsPx[1]);
+    const footerHeight = options.footer.timestamp.visible ? FOOTER_HEIGHT_PX : 0;
+    this.offscreenCanvas = new OffscreenCanvas(
+      options.source.dimensionsPx[0],
+      options.source.dimensionsPx[1] + footerHeight
+    );
 
     this.setFrame = this.setFrame.bind(this);
     this.getCanvas = this.getCanvas.bind(this);
+  }
+
+  private drawFooter(frame: number): void {
+    if (!this.options.footer.timestamp.visible) {
+      return;
+    }
+    const ctx = this.offscreenCanvas.getContext("2d");
+    if (!ctx) {
+      return;
+    }
+
+    const text = this.options.footer.timestamp.getText(frame);
+    ctx.save();
+    // Draw footer bar
+    ctx.fillStyle = "black";
+    ctx.fillRect(0, this.offscreenCanvas.height - FOOTER_HEIGHT_PX, this.offscreenCanvas.width, FOOTER_HEIGHT_PX);
+
+    // Draw timestamp text
+    ctx.font = `${FOOTER_FONT_SIZE_PX}px sans-serif`;
+    ctx.textAlign = "right";
+    ctx.textBaseline = "bottom";
+    ctx.fillStyle = "white";
+    ctx.fillText(text, this.offscreenCanvas.width - 16, this.offscreenCanvas.height - 10);
+    ctx.restore();
   }
 
   public async setFrame(frame: number): Promise<void> {
@@ -42,6 +78,7 @@ export default class CanvasOverlayRenderer {
     }
 
     // TODO: Draw footer for scale bar and timestamp
+    this.drawFooter(frame);
   }
 
   public getCanvas(): OffscreenCanvas {

@@ -1,11 +1,12 @@
 import type { View3d } from "@aics/vole-core";
 import { LockOutlined, UnlockOutlined, WarningOutlined } from "@ant-design/icons";
-import { Button, Card, InputNumber, Space, Tooltip } from "antd";
-import React, { type ReactElement, useCallback, useEffect, useRef, useState } from "react";
+import { Button, Card, Checkbox, InputNumber, Space, Tooltip } from "antd";
+import React, { type ReactElement, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Crop } from "react-image-crop";
 
 import { TOOLTIP_TRIGGER } from "../../../shared/constants";
 import { FlexColumn, FlexRow, FlexRowAlignCenter, VisuallyHidden } from "../../shared/utils";
+import { FOOTER_HEIGHT_PX } from "./constants";
 import { useViewportDimensions } from "./utils";
 
 import { SettingsContainer, SettingsItem } from "../../shared/SettingsContainer";
@@ -19,6 +20,9 @@ type RecordingDimensionControlsProps = {
   setAspectRatio: (aspectRatio: number | null) => void;
   settingsIndentPx: number;
 
+  showTimestamp: boolean;
+  setShowTimestamp: (showTimestamp: boolean) => void;
+
   dimensions: [number, number];
   setDimensions: (dimensions: [number, number]) => void;
   exportDimensions: [number, number];
@@ -31,6 +35,7 @@ type RecordingDimensionControlsProps = {
 const enum RecordingDimensionControlsHtmlIds {
   FRAME_DIMENSION_WIDTH_INPUT_ID = "export-modal-dimensions-width-input",
   FRAME_DIMENSION_HEIGHT_INPUT_ID = "export-modal-dimensions-height",
+  SHOW_TIMESTAMP_CHECKBOX = "export-modal-dimensions-show-timestamp-checkbox",
   FINAL_DIMENSIONS_TEXT = "export-modal-final-dimensions-text",
 }
 
@@ -44,6 +49,8 @@ export default function RecordingDimensionControls(props: RecordingDimensionCont
     aspectRatio,
     setAspectRatio,
     onClickSetToViewport,
+    showTimestamp,
+    setShowTimestamp,
     sizeWarningText,
     percentCrop,
   } = props;
@@ -54,6 +61,14 @@ export default function RecordingDimensionControls(props: RecordingDimensionCont
 
   const [widthInput, setWidthInput] = useState(dimensions[0]);
   const [heightInput, setHeightInput] = useState(dimensions[1]);
+
+  const finalFileDimensions = useMemo(() => {
+    const dimensions = [...exportDimensions];
+    if (showTimestamp) {
+      dimensions[1] += FOOTER_HEIGHT_PX;
+    }
+    return dimensions;
+  }, [exportDimensions, showTimestamp]);
 
   //// MARK: Listeners
 
@@ -229,9 +244,19 @@ export default function RecordingDimensionControls(props: RecordingDimensionCont
             </FlexColumn>
           </FlexColumn>
         </SettingsItem>
+        <SettingsItem label="Show timestamp">
+          <div style={{ width: "fit-content" }}>
+            <Checkbox
+              id={RecordingDimensionControlsHtmlIds.SHOW_TIMESTAMP_CHECKBOX}
+              checked={showTimestamp}
+              onChange={(event) => setShowTimestamp(event.target.checked)}
+              disabled={isRecording}
+            />
+          </div>
+        </SettingsItem>
         <SettingsItem label="Exported file dimensions" isDisplayOnly={true} labelStyle={{ marginBottom: "auto" }}>
           <p className={styles.hintText} id={RecordingDimensionControlsHtmlIds.FINAL_DIMENSIONS_TEXT}>
-            {`${exportDimensions[0]} × ${exportDimensions[1]} `}
+            {`${finalFileDimensions[0]} × ${finalFileDimensions[1]} `}
           </p>
           <p style={{ color: "var(--color-alert-warning-text)", textAlign: "left", minHeight: "22px" }}>
             {sizeWarningText && (

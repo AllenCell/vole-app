@@ -131,13 +131,14 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
   });
   const [dimensionsInput, setDimensionsInput] = useState<[number, number]>(viewportDimensions);
   const [aspectRatio, setAspectRatio] = useState<number | null>(1);
+  const [showTimestamp, setShowTimestamp] = useState(true);
   const exportDimensions = useMemo(
     () => getExportDimensions(dimensionsInput, recordingMode === RecordingMode.VIDEO_MP4),
     [dimensionsInput, recordingMode]
   );
   const [percentCrop, setPercentCrop] = useCrop(
     viewportDimensions,
-    exportDimensions,
+    dimensionsInput,
     setDimensionsInput,
     aspectRatio,
     isRecording
@@ -407,6 +408,17 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
         offsetPx: canvasOffsetPx,
         dimensionsPx: exportDimensions,
       },
+      footer: {
+        timestamp: {
+          visible: true,
+          getText: (_frame: number) => {
+            // Reads the formatted timestamp from the viewer DOM.
+            // TODO: Have vole-core expose this programmatically?
+            const timestamp = view3d.getDOMElement().children[2] as HTMLDivElement;
+            return timestamp.innerText;
+          },
+        },
+      },
     });
 
     const options: Partial<RecordingOptions> = {
@@ -607,6 +619,8 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
               view3d={props.view3d}
               isRecording={isRecording}
               settingsIndentPx={RECORDING_CARD_SETTINGS_INDENT_PX}
+              showTimestamp={showTimestamp}
+              setShowTimestamp={setShowTimestamp}
               dimensions={dimensionsInput}
               setDimensions={setDimensionsInput}
               exportDimensions={exportDimensions}

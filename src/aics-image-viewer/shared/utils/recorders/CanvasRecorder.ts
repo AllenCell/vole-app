@@ -3,14 +3,6 @@ export type RecordingOptions = {
   min: number;
   /** Highest frame number to record, inclusive. 0 by default. */
   max: number;
-  /** Minimum digits for exported file numbers. If a frame number's string length
-   * is smaller than this, pads the filename with 0 to reach the minimum.
-   *
-   * If no `minDigits` is provided, uses the number of digits in max.
-   *
-   * ex: if `minDigits=3`, then frame 12 will be saved as `012`.
-   */
-  minDigits?: number;
   /** Number of frames to increment by after each saved frame.
    * 1 (default) means no frames will be skipped.
    *
@@ -24,10 +16,6 @@ export type RecordingOptions = {
   prefix: string;
   /** Delay after each processed frame, in milliseconds. 100 ms by default. */
   delayMs: number;
-  /** Frames per second for video output. Default is 30 fps.*/
-  fps: number;
-  /** Average video bitrate in bits/second. */
-  bitrate: number;
   /** Width, height of output video or image. */
   outputSize: [number, number];
   /** Called when the recording has completed successfully. (Will not be called if the recording
@@ -41,14 +29,12 @@ export type RecordingOptions = {
   onError: (error: Error) => void;
 };
 
-export const defaultRecordingOptions: RecordingOptions = {
+export const DEFAULT_RECORDING_OPTIONS: RecordingOptions = {
   min: 0,
   max: 0,
   frameIncrement: 1,
   prefix: "image-",
   delayMs: 100,
-  fps: 30,
-  bitrate: 10e6,
   outputSize: [730, 500],
   onCompleted: async function (): Promise<void> {},
   onRecordedFrame: function (_frame: number): void {},
@@ -66,24 +52,20 @@ export const defaultRecordingOptions: RecordingOptions = {
  * Provides lifecycle methods for recording each frame, recording completion,
  * and cleanup.
  */
-export default class CanvasRecorder {
+export default class CanvasRecorder<Options extends RecordingOptions> {
   private recording: boolean;
   private timerId: number;
 
   protected renderFrameCallback: (frame: number) => Promise<void>;
   protected getCanvas: () => HTMLCanvasElement;
-  protected options: RecordingOptions;
+  protected options: Options;
 
   /**
    * @param renderFrame Async callback to set and update the currently displayed frame.
    * @param getCanvas A callback to fetch the current canvas.
    * @param options Configurable options for the recording.
    */
-  constructor(
-    renderFrame: (frame: number) => Promise<void>,
-    getCanvas: () => HTMLCanvasElement,
-    options?: Partial<RecordingOptions>
-  ) {
+  constructor(renderFrame: (frame: number) => Promise<void>, getCanvas: () => HTMLCanvasElement, options: Options) {
     if (new.target === CanvasRecorder) {
       throw new TypeError("CanvasRecorder is an abstract class. Do not construct instances of it directly!");
     }
@@ -94,7 +76,7 @@ export default class CanvasRecorder {
     this.renderFrameCallback = renderFrame;
     this.getCanvas = getCanvas;
 
-    this.options = { ...defaultRecordingOptions, ...options };
+    this.options = { ...DEFAULT_RECORDING_OPTIONS, ...options };
   }
 
   /**

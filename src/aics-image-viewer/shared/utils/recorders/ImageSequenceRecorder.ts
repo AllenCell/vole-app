@@ -1,9 +1,20 @@
-import CanvasRecorder from "./CanvasRecorder";
+import CanvasRecorder, { type RecordingOptions } from "./CanvasRecorder";
+
+export type ImageRecordingOptions = RecordingOptions & {
+  /** Minimum digits for exported file numbers. If a frame number's string length
+   * is smaller than this, pads the filename with 0 to reach the minimum.
+   *
+   * If no `minDigits` is provided, uses the number of digits in max.
+   *
+   * ex: if `minDigits=3`, then frame 12 will be saved as `012`.
+   */
+  minDigits?: number;
+};
 
 /**
  * Downloads each frame as a PNG image.
  */
-export default class ImageSequenceRecorder extends CanvasRecorder {
+export default class ImageSequenceRecorder extends CanvasRecorder<ImageRecordingOptions> {
   protected async recordFrame(frame: number): Promise<void> {
     const minDigits = this.options.minDigits || this.options.max.toString().length || 1;
 

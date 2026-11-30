@@ -7,7 +7,7 @@ export default class ImageSequenceRecorder extends CanvasRecorder {
   protected async recordFrame(frame: number): Promise<void> {
     const minDigits = this.options.minDigits || this.options.max.toString().length || 1;
 
-    await this.setFrameAndRender(frame);
+    await this.renderFrameCallback(frame);
     const canv = this.getCanvas();
 
     const dataUrl = canv.toDataURL("image/png");

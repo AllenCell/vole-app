@@ -16,11 +16,11 @@ export default class Mp4VideoRecorder extends CanvasRecorder {
   private videoSource: CanvasSource | undefined;
 
   constructor(
-    setFrameAndRender: (frame: number) => Promise<void>,
+    renderFrame: (frame: number) => Promise<void>,
     getCanvas: () => HTMLCanvasElement,
     options: Partial<RecordingOptions>
   ) {
-    super(setFrameAndRender, getCanvas, options);
+    super(renderFrame, getCanvas, options);
     this.output = new Output({
       format: new Mp4OutputFormat(),
       target: new BufferTarget(),
@@ -67,7 +67,7 @@ export default class Mp4VideoRecorder extends CanvasRecorder {
     if (!this.isRecording()) {
       return;
     }
-    await this.setFrameAndRender(frame);
+    await this.renderFrameCallback(frame);
     // Add the frame to the video encoder
     if (!this.videoSource) {
       throw new Error("Video source is not initialized.");

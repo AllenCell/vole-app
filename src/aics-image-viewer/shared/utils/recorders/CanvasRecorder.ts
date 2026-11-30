@@ -70,17 +70,17 @@ export default class CanvasRecorder {
   private recording: boolean;
   private timerId: number;
 
-  protected setFrameAndRender: (frame: number) => Promise<void>;
+  protected renderFrameCallback: (frame: number) => Promise<void>;
   protected getCanvas: () => HTMLCanvasElement;
   protected options: RecordingOptions;
 
   /**
-   * @param setFrameAndRender Async callback to set and update the currently displayed frame.
+   * @param renderFrame Async callback to set and update the currently displayed frame.
    * @param getCanvas A callback to fetch the current canvas.
    * @param options Configurable options for the recording.
    */
   constructor(
-    setFrameAndRender: (frame: number) => Promise<void>,
+    renderFrame: (frame: number) => Promise<void>,
     getCanvas: () => HTMLCanvasElement,
     options?: Partial<RecordingOptions>
   ) {
@@ -91,7 +91,7 @@ export default class CanvasRecorder {
     this.recording = false;
     this.timerId = 0;
 
-    this.setFrameAndRender = setFrameAndRender;
+    this.renderFrameCallback = renderFrame;
     this.getCanvas = getCanvas;
 
     this.options = { ...defaultRecordingOptions, ...options };

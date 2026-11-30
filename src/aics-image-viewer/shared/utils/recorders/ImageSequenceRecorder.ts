@@ -1,4 +1,4 @@
-import CanvasRecorder, { type RecordingOptions } from "./CanvasRecorder";
+import CanvasRecorder, { DEFAULT_RECORDING_OPTIONS, type RecordingOptions } from "./CanvasRecorder";
 
 export type ImageRecordingOptions = RecordingOptions & {
   /** Minimum digits for exported file numbers. If a frame number's string length
@@ -15,6 +15,14 @@ export type ImageRecordingOptions = RecordingOptions & {
  * Downloads each frame as a PNG image.
  */
 export default class ImageSequenceRecorder extends CanvasRecorder<ImageRecordingOptions> {
+  constructor(
+    renderFrameCallback: (frame: number) => Promise<void>,
+    getCanvas: () => HTMLCanvasElement,
+    options: Partial<ImageRecordingOptions>
+  ) {
+    super(renderFrameCallback, getCanvas, { ...DEFAULT_RECORDING_OPTIONS, ...options });
+  }
+
   protected async recordFrame(frame: number): Promise<void> {
     const minDigits = this.options.minDigits || this.options.max.toString().length || 1;
 

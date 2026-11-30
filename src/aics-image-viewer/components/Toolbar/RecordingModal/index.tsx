@@ -88,7 +88,7 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
   const [isRecording, setIsRecording] = useState(false);
   const [isPlayingCloseAnimation, setIsPlayingCloseAnimation] = useState(false);
   const [percentComplete, setPercentComplete] = useState(0);
-  const recorderRef = useRef<CanvasRecorder | null>(null);
+  const recorderRef = useRef<CanvasRecorder<any> | null>(null);
   const [errorText, setErrorText] = useState("");
   const [recordingMode, _setRecordingMode] = useState(RecordingMode.IMAGE_SEQUENCE);
 
@@ -220,6 +220,7 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
     const currentFrame = useViewerState.getState().time;
     switch (rangeMode) {
       case RangeMode.ALL:
+      default:
         min = 0;
         max = totalFrames - 1;
         break;
@@ -243,9 +244,6 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
       min,
       max,
       frameIncrement: rangeMode === RangeMode.CUSTOM ? frameIncrement : 1,
-      fps: fps,
-      minDigits: (totalFrames - 1).toString().length,
-      bitrate: videoBitsPerSecond,
       prefix: imagePrefix,
       onCompleted: async () => {
         setPercentComplete(100);
@@ -270,9 +268,16 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
       },
     };
     if (recordingMode === RecordingMode.VIDEO_MP4) {
-      recorderRef.current = new Mp4VideoRecorder(setFrame, getCanvas, options);
+      recorderRef.current = new Mp4VideoRecorder(setFrame, getCanvas, {
+        ...options,
+        fps: fps,
+        bitrate: videoBitsPerSecond,
+      });
     } else {
-      recorderRef.current = new ImageSequenceRecorder(setFrame, getCanvas, options);
+      recorderRef.current = new ImageSequenceRecorder(setFrame, getCanvas, {
+        ...options,
+        minDigits: (totalFrames - 1).toString().length,
+      });
     }
     const recorder = recorderRef.current;
     recorderRef.current.start().then(() => {

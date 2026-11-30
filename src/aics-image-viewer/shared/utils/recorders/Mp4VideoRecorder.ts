@@ -13,8 +13,6 @@ export enum VideoBitrate {
 export type VideoRecordingOptions = RecordingOptions & {
   /** Frames per second for video output. Default is 30 fps.*/
   fps: number;
-  /** Average video bitrate in bits/second. */
-  // bitrate: number;
   quality: VideoQuality;
 };
 

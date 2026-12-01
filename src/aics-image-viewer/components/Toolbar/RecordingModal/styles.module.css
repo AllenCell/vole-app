@@ -75,6 +75,16 @@
   }
 }
 
+.scaleLevelSelect {
+  > :global(.ant-select-content) {
+    text-align: left;
+  }
+
+  :global(.ant-select-content) {
+    color: var(--color-button-tertiary-text);
+  }
+}
+
 .rangeRadioGroup {
   /* Overrides Ant's styling so contents can take up full width */
   width: 100%;

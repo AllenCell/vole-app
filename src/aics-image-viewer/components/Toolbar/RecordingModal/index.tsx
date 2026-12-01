@@ -1,4 +1,4 @@
-import type { View3d, Volume } from "@aics/vole-core";
+import type { View3d, Volume, VolumeDims } from "@aics/vole-core";
 import { Button, Input, InputNumber, Modal, Radio, Tooltip } from "antd";
 import React, { type ReactElement, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
@@ -49,6 +49,8 @@ type RecordingModalProps = {
   open: boolean;
   setIsOpen: (open: boolean) => void;
   setCanvasResolution(resolution: [number, number] | null): void;
+  multiscaleIndex?: number;
+  multiscaleDims?: VolumeDims[];
 };
 
 const RECORDING_CARD_SETTINGS_INDENT_PX = 5;
@@ -67,7 +69,16 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
   const modalContainerRef = useRef<HTMLDivElement | null>(null);
   const exportModalRef = useRef<HTMLDivElement | null>(null);
 
-  const { open: isModalOpen, setIsOpen: _setIsModalOpen, view3d, volume, playControls, setCanvasResolution } = props;
+  const {
+    open: isModalOpen,
+    setIsOpen: _setIsModalOpen,
+    view3d,
+    volume,
+    playControls,
+    setCanvasResolution,
+    multiscaleIndex,
+    multiscaleDims,
+  } = props;
 
   // Store the original frame on close.
   const setIsModalOpen = useCallback(
@@ -101,7 +112,17 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
   const [errorText, setErrorText] = useState("");
   const [recordingMode, setRecordingMode] = useState(RecordingMode.SCREENSHOT);
 
-  //// Frame range
+  //// Dimensions, axis, and frame range
+  const useExactScaleLevel = useViewerState(select("useExactScaleLevel"));
+  const scaleLevelIndex = useViewerState(select("scaleLevelIndex"));
+  const [targetScaleLevel, setTargetScaleLevel] = useState<number>(
+    useExactScaleLevel ? scaleLevelIndex : (multiscaleIndex ?? 0)
+  );
+  // Recording will temporarily override the selected scale level state; these
+  // refs are used to reset it afterwards.
+  const prevUseExactScaleLevelRef = useRef(useExactScaleLevel);
+  const prevScaleLevelIndexRef = useRef(scaleLevelIndex);
+
   const totalFrames = volume.imageInfo.times;
   const [rangeMode, setRangeMode] = useState(RangeMode.ALL);
   // Uses 1-based indexing to match rest of Vol-E UI.
@@ -174,6 +195,13 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
     setCustomMax((max) => clamp(max, 0, maxFrame));
   }, [volume]);
 
+  // Synchronize selected scale level to viewer state
+  useEffect(() => {
+    if (useExactScaleLevel) {
+      setTargetScaleLevel(scaleLevelIndex);
+    }
+  }, [useExactScaleLevel, scaleLevelIndex]);
+
   //////////////////////////////////////////////////////////
   //// MARK: Callbacks
   //////////////////////////////////////////////////////////
@@ -192,6 +220,10 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
       if (closeModal) {
         setIsModalOpen(false);
       }
+      useViewerState.setState({
+        useExactScaleLevel: prevUseExactScaleLevelRef.current,
+        scaleLevelIndex: prevScaleLevelIndexRef.current,
+      });
     },
     [view3d, volume, playControls, setCanvasResolution, setIsModalOpen]
   );
@@ -218,11 +250,16 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
     setErrorText("");
     setIsRecording(true);
 
-    // TODO: Set explicit scale level here, otherwise the playback will drop
-    // to a lower resolution.
-    // Set play axis to t for prefetching.
-    playControls.playingAxis = "t";
-    playControls?.onPlayingAxisChanged?.("t");
+    prevUseExactScaleLevelRef.current = useExactScaleLevel;
+    prevScaleLevelIndexRef.current = scaleLevelIndex;
+
+    if (recordingMode !== RecordingMode.SCREENSHOT) {
+      // Set play axis to t for prefetching.
+      playControls.playingAxis = "t";
+      playControls?.onPlayingAxisChanged?.("t");
+      // Set explicit scale level, since otherwise playback drops to a lower res
+      useViewerState.setState({ useExactScaleLevel: true, scaleLevelIndex: targetScaleLevel });
+    }
 
     /** Min and max are both inclusive */
     let min: number, max: number;
@@ -451,6 +488,9 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
                 setCustomMax={setCustomMax}
                 isRecording={isRecording}
                 indentPx={RECORDING_CARD_SETTINGS_INDENT_PX}
+                multiscaleDims={multiscaleDims}
+                scaleLevelIndex={targetScaleLevel}
+                setScaleLevelIndex={setTargetScaleLevel}
               />
             )}
             <RecordingDimensionControls

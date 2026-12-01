@@ -17,7 +17,7 @@ export type ImageRecordingOptions = RecordingOptions & {
 export default class ImageSequenceRecorder extends CanvasRecorder<ImageRecordingOptions> {
   constructor(
     renderFrameCallback: (frame: number) => Promise<void>,
-    getCanvas: () => HTMLCanvasElement,
+    getCanvas: () => HTMLCanvasElement | OffscreenCanvas,
     options: Partial<ImageRecordingOptions>
   ) {
     super(renderFrameCallback, getCanvas, { ...DEFAULT_RECORDING_OPTIONS, ...options });

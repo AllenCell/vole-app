@@ -85,6 +85,10 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
     (open: boolean): void => {
       if (!open) {
         view3d.setTime(volume, originalFrameRef.current);
+        useViewerState.setState({
+          useExactScaleLevel: prevUseExactScaleLevelRef.current,
+          scaleLevelIndex: prevScaleLevelIndexRef.current,
+        });
       }
       _setIsModalOpen(open);
     },
@@ -93,12 +97,14 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
 
   const [image, setImage] = useState<string>();
 
-  // On open, save the current frame so it can be restored on modal close.
+  // On open, save the current frame + scale level so it can be restored on modal close.
   useEffect(() => {
     if (isModalOpen) {
       playControls.pause();
       setErrorText("");
       originalFrameRef.current = useViewerState.getState().time;
+      prevUseExactScaleLevelRef.current = useViewerState.getState().useExactScaleLevel;
+      prevScaleLevelIndexRef.current = useViewerState.getState().scaleLevelIndex;
       // Disable auto-rotation
       changeViewerSetting("autorotate", false);
       view3d.capture((dataUrl: string) => setImage(dataUrl));
@@ -195,12 +201,23 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
     setCustomMax((max) => clamp(max, 0, maxFrame));
   }, [volume]);
 
-  // Synchronize selected scale level to viewer state
+  // Synchronize selected scale level to viewer state on change
   useEffect(() => {
-    if (useExactScaleLevel) {
-      setTargetScaleLevel(scaleLevelIndex);
-    }
-  }, [useExactScaleLevel, scaleLevelIndex]);
+    useViewerState.setState({ useExactScaleLevel: true, scaleLevelIndex: targetScaleLevel });
+  }, [targetScaleLevel]);
+
+  // Update image after scale level changes
+  useEffect(() => {
+    view3d.capture((dataUrl) => setImage(dataUrl));
+    // TODO: The current update may result in only partial image previews, since
+    // multiscaleIndex updates as soon as any one channel may be loaded in. I've
+    // added a stopgap (refresh after some delay) that should be removed once
+    // volume event listeners adds support for channel loading events.
+    const timeout = setTimeout(() => {
+      view3d.capture((dataUrl) => setImage(dataUrl));
+    }, 1000);
+    return () => clearTimeout(timeout);
+  }, [view3d, multiscaleIndex]);
 
   //////////////////////////////////////////////////////////
   //// MARK: Callbacks
@@ -361,7 +378,9 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
     }, 10);
   };
 
+  //////////////////////////////////////////////////////////
   //// MARK: Listeners
+  //////////////////////////////////////////////////////////
 
   // By default the toolbar captures scrolling events and translates vertical
   // scrolling into horizontal toolbar scrolling. Disable this for the recording modal so it can scroll.

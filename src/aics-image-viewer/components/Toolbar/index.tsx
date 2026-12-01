@@ -306,6 +306,8 @@ const Toolbar: React.FC<ToolbarProps> = (props) => {
             volume={props.volume}
             playControls={props.playControls}
             setCanvasResolution={props.setCanvasResolution}
+            multiscaleIndex={props.multiscaleIndex}
+            multiscaleDims={props.multiscaleDims}
           />
           {visibleControls.openInNewTabButton && props.openInNewTab && (
             <Tooltip placement="bottom" title="Open in new tab">

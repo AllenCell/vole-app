@@ -76,12 +76,17 @@
 }
 
 .scaleLevelSelect {
+  min-width: 150px;
+  margin-right: auto;
+
   > :global(.ant-select-content) {
     text-align: left;
   }
+}
 
-  :global(.ant-select-content) {
-    color: var(--color-button-tertiary-text);
+.scaleLevelSelectList {
+  :global(.ant-select-item-option-content) {
+    text-align: left;
   }
 }
 

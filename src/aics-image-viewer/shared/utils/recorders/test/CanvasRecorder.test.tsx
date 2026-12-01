@@ -1,6 +1,6 @@
 import { describe, expect, it, type Mock, vi } from "vitest";
 
-import CanvasRecorder, { type RecordingOptions } from "../CanvasRecorder";
+import CanvasRecorder, { DEFAULT_RECORDING_OPTIONS, type RecordingOptions } from "../CanvasRecorder";
 
 type MockOrReal<T extends (...args: any[]) => any> = Mock<T> | T;
 
@@ -8,7 +8,7 @@ type MockOrRealVoid = MockOrReal<() => Promise<void>>;
 type MockOrRealRecording = MockOrReal<(frame: number) => Promise<void>>;
 
 // Extend CanvasRecorder to make it testable
-class TestCanvasRecorder extends CanvasRecorder {
+class TestCanvasRecorder extends CanvasRecorder<RecordingOptions> {
   public onSetup;
   public onCompleted;
   public onRecordFrame;
@@ -18,7 +18,7 @@ class TestCanvasRecorder extends CanvasRecorder {
     options?: Partial<RecordingOptions>,
     lifecycle?: Partial<{ onSetup: MockOrRealVoid; onCompleted: MockOrRealVoid; onRecordFrame: MockOrRealRecording }>
   ) {
-    super(setFrameAndRender, getCanvas, options);
+    super(setFrameAndRender, getCanvas, { ...DEFAULT_RECORDING_OPTIONS, ...options });
     this.onSetup = lifecycle?.onSetup || vi.fn();
     this.onCompleted = lifecycle?.onCompleted || vi.fn();
     this.onRecordFrame = lifecycle?.onRecordFrame || vi.fn();

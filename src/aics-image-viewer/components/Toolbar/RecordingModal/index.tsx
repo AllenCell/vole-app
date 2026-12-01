@@ -97,14 +97,23 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
 
   const [image, setImage] = useState<string>();
 
-  // On open, save the current frame + scale level so it can be restored on modal close.
+  // Stop viewer motion and track initial state on open
+  const currentMultiscaleRef = useRef(multiscaleIndex ?? 0);
+  currentMultiscaleRef.current = multiscaleIndex ?? 0;
   useEffect(() => {
     if (isModalOpen) {
       playControls.pause();
       setErrorText("");
+      // Save the current frame and scale level to restore on close
       originalFrameRef.current = useViewerState.getState().time;
       prevUseExactScaleLevelRef.current = useViewerState.getState().useExactScaleLevel;
       prevScaleLevelIndexRef.current = useViewerState.getState().scaleLevelIndex;
+      // Reset target scale level to the current scale level
+      setTargetScaleLevel(
+        useViewerState.getState().useExactScaleLevel
+          ? useViewerState.getState().scaleLevelIndex
+          : (currentMultiscaleRef.current ?? 0)
+      );
       // Disable auto-rotation
       changeViewerSetting("autorotate", false);
       view3d.capture((dataUrl: string) => setImage(dataUrl));

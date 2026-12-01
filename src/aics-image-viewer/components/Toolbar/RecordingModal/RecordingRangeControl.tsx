@@ -98,8 +98,8 @@ export default function RecordingRangeControl(props: RecordingRangeControlProps)
                     label: `${x} × ${y} × ${z}`,
                   };
                 })}
-                style={{ minWidth: 150, marginRight: "auto" }}
                 className={styles.scaleLevelSelect}
+                classNames={{ popup: { root: styles.scaleLevelSelectList } }}
                 getPopupContainer={() => containerRef.current ?? document.body}
                 placement={"bottomLeft"}
               />

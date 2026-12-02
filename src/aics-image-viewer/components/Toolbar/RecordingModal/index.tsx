@@ -80,7 +80,7 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
     multiscaleDims,
   } = props;
 
-  // Store the original frame on close.
+  // Restore the original frame + multiscale level on close.
   const setIsModalOpen = useCallback(
     (open: boolean): void => {
       if (!open) {
@@ -97,7 +97,7 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
 
   const [image, setImage] = useState<string>();
 
-  // Stop viewer motion and track initial state on open
+  // Stop viewer motion and store initial state on open
   const currentMultiscaleRef = useRef(multiscaleIndex ?? 0);
   currentMultiscaleRef.current = multiscaleIndex ?? 0;
   useEffect(() => {
@@ -133,8 +133,9 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
   const [targetScaleLevel, setTargetScaleLevel] = useState<number>(
     useExactScaleLevel ? scaleLevelIndex : (multiscaleIndex ?? 0)
   );
-  // Recording will temporarily override the selected scale level state; these
-  // refs are used to reset it afterwards.
+  // Modifying the selected targetScaleLevel or starting the recording will
+  // temporarily override the selected scale level state; these refs are used to
+  // reset it afterwards.
   const prevUseExactScaleLevelRef = useRef(useExactScaleLevel);
   const prevScaleLevelIndexRef = useRef(scaleLevelIndex);
 
@@ -219,9 +220,9 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
   useEffect(() => {
     view3d.capture((dataUrl) => setImage(dataUrl));
     // TODO: The current update may result in only partial image previews, since
-    // multiscaleIndex updates as soon as any one channel may be loaded in. I've
-    // added a stopgap (refresh after some delay) that should be removed once
-    // volume event listeners adds support for channel loading events.
+    // multiscaleIndex updates as soon as any one channel may be loaded in.
+    // Refreshing after a delay is a stopgap that should be removed once volume
+    // event listeners adds support for channel loading events (vole-core v5).
     const timeout = setTimeout(() => {
       view3d.capture((dataUrl) => setImage(dataUrl));
     }, 1000);
@@ -246,10 +247,6 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
       if (closeModal) {
         setIsModalOpen(false);
       }
-      useViewerState.setState({
-        useExactScaleLevel: prevUseExactScaleLevelRef.current,
-        scaleLevelIndex: prevScaleLevelIndexRef.current,
-      });
     },
     [view3d, volume, playControls, setCanvasResolution, setIsModalOpen]
   );
@@ -275,9 +272,6 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
     }
     setErrorText("");
     setIsRecording(true);
-
-    prevUseExactScaleLevelRef.current = useExactScaleLevel;
-    prevScaleLevelIndexRef.current = scaleLevelIndex;
 
     if (recordingMode !== RecordingMode.SCREENSHOT) {
       // Set play axis to t for prefetching.

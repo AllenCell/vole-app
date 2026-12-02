@@ -6,6 +6,7 @@ import { TOOLTIP_TRIGGER } from "../../../shared/constants";
 import { clamp } from "../../../shared/utils/math";
 import type PlayControls from "../../../shared/utils/playControls";
 import { select, useViewerState } from "../../../state/store";
+import { ViewMode } from "../../../state/types";
 import { FlexColumnAlignCenter, FlexRowAlignCenter } from "../../shared/utils";
 import { RangeMode, RecordingAxis, RecordingMode, VideoQuality } from "./types";
 import {
@@ -15,6 +16,7 @@ import {
   getDurationLabel,
   getExportDimensions,
   getFrameCount,
+  getTotalSteps,
   useCrop,
   useViewportDimensions,
 } from "./utils";
@@ -64,6 +66,7 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
   //////////////////////////////////////////////////////////
 
   const changeViewerSetting = useViewerState(select("changeViewerSetting"));
+  const viewMode = useViewerState(select("viewMode"));
 
   const originalFrameRef = useRef(0);
   const modalContainerRef = useRef<HTMLDivElement | null>(null);
@@ -141,11 +144,11 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
 
   const [recordingAxis, setRecordingAxis] = useState(RecordingAxis.T);
 
-  const totalFrames = volume.imageInfo.times;
+  const totalSteps = getTotalSteps(multiscaleDims, targetScaleLevel, recordingAxis);
   const [rangeMode, setRangeMode] = useState(RangeMode.ALL);
   // Uses 1-based indexing to match rest of Vol-E UI.
   const [customMin, setCustomMin] = useState(1);
-  const [customMax, setCustomMax] = useState(totalFrames);
+  const [customMax, setCustomMax] = useState(totalSteps);
   const [frameIncrement, setFrameIncrement] = useState(1);
 
   // Dimensions and cropping
@@ -205,13 +208,32 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
   //// MARK: State Handlers
   //////////////////////////////////////////////////////////
 
-  // Bound max and min by the total frames on volume changes. If this is the first time the
-  // volume is loaded, this will also set the max bound.
+  // Validate selected axis against view mode when the modal is open. This
+  // prevents changes to the view mode from updating user selections while the
+  // modal is closed.
   useEffect(() => {
-    const maxFrame = volume.imageInfo.times;
-    setCustomMin((min) => clamp(min, 0, maxFrame));
-    setCustomMax((max) => clamp(max, 0, maxFrame));
-  }, [volume]);
+    if (!isModalOpen) {
+      return;
+    }
+    // TODO: Also allow planar view modes when triple-axis view is selected
+    if (viewMode !== ViewMode.xy && recordingAxis === RecordingAxis.Z) {
+      setRecordingAxis(RecordingAxis.T);
+    }
+    if (viewMode !== ViewMode.xz && recordingAxis === RecordingAxis.Y) {
+      setRecordingAxis(RecordingAxis.T);
+    }
+    if (viewMode !== ViewMode.yz && recordingAxis === RecordingAxis.X) {
+      setRecordingAxis(RecordingAxis.T);
+    }
+  }, [isModalOpen, viewMode, recordingAxis]);
+
+  // Bound max and min by the total number of steps when the modal is open.
+  useEffect(() => {
+    if (isModalOpen) {
+      setCustomMin((min) => clamp(min, 0, totalSteps));
+      setCustomMax((max) => clamp(max, 0, totalSteps));
+    }
+  }, [isModalOpen, totalSteps]);
 
   // Synchronize selected scale level to viewer state on change
   useEffect(() => {
@@ -297,13 +319,13 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
         default:
         case RangeMode.ALL:
           min = 0;
-          max = totalFrames - 1;
+          max = totalSteps - 1;
           break;
         case RangeMode.CUSTOM:
           // Clamp range values in case of unsafe input.
           // Also decrement to match 0-based indexing.
-          min = clamp(customMin - 1, 0, totalFrames - 1);
-          max = clamp(customMax - 1, min, totalFrames - 1);
+          min = clamp(customMin - 1, 0, totalSteps - 1);
+          max = clamp(customMax - 1, min, totalSteps - 1);
       }
     }
 
@@ -365,7 +387,7 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
       // Screenshot and image sequence
       recorderRef.current = new ImageSequenceRecorder(canvasOverlay.setFrame, canvasOverlay.getCanvas, {
         ...options,
-        minDigits: (totalFrames - 1).toString().length,
+        minDigits: (totalSteps - 1).toString().length,
       });
     }
     const recorder = recorderRef.current;
@@ -415,7 +437,7 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
 
   const isWebCodecsEnabled = Mp4VideoRecorder.isSupported();
   const customRangeFrames = getFrameCount(customMin, customMax, frameIncrement);
-  const numFrames = rangeMode === RangeMode.CUSTOM ? customRangeFrames : totalFrames;
+  const numFrames = rangeMode === RangeMode.CUSTOM ? customRangeFrames : totalSteps;
   const totalSeconds = numFrames / fps;
 
   const approximateFilesizeMb = getApproximateVideoFilesizeMb(totalSeconds, videoQuality, exportDimensions, numFrames);
@@ -504,7 +526,7 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
 
             {recordingMode !== RecordingMode.SCREENSHOT && (
               <RecordingRangeControl
-                totalFrames={totalFrames}
+                totalFrames={totalSteps}
                 rangeMode={rangeMode}
                 customMin={customMin}
                 customMax={customMax}

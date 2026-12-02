@@ -112,7 +112,7 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
       setTargetScaleLevel(
         useViewerState.getState().useExactScaleLevel
           ? useViewerState.getState().scaleLevelIndex
-          : (currentMultiscaleRef.current ?? 0)
+          : currentMultiscaleRef.current
       );
       // Disable auto-rotation
       changeViewerSetting("autorotate", false);

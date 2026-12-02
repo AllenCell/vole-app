@@ -20,7 +20,7 @@ export default function RecordingButton(props: RecordingButtonProps): ReactEleme
 
   return (
     <div>
-      <Tooltip placement="bottom" title="Recording" trigger={TOOLTIP_TRIGGER}>
+      <Tooltip placement="bottom" title="Record" trigger={TOOLTIP_TRIGGER}>
         <Button
           className="ant-btn-icon-only btn-borderless"
           onClick={() => setIsModalOpen(true)}

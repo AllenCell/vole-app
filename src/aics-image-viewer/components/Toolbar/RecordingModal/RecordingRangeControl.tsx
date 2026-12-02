@@ -1,7 +1,7 @@
 import type { VolumeDims } from "@aics/vole-core";
 import { Card, InputNumber, Radio, type RadioChangeEvent, Select, Space, Tooltip } from "antd";
 import type { BaseOptionType } from "antd/es/select";
-import React, { type ReactElement, useEffect, useMemo, useRef } from "react";
+import React, { type ReactElement, useMemo, useRef } from "react";
 
 import { clamp } from "../../../shared/utils/math";
 import { useViewerState } from "../../../state/store";
@@ -45,14 +45,6 @@ const enum RecordingRangeControlHtmlIds {
   FRAME_CUSTOM_RANGE_FRAME_INCREMENT_INPUT = "recording-modal-frame-custom-range-frame-increment-input",
 }
 
-const RECORDING_AXIS_TO_DIM_INDEX: Record<RecordingAxis, number> = {
-  [RecordingAxis.T]: 0,
-  // C=1 skipped/not recordable
-  [RecordingAxis.Z]: 2,
-  [RecordingAxis.Y]: 3,
-  [RecordingAxis.X]: 4,
-};
-
 /**
  * Styled card that allows users to select a frame range (all, current, or
  * custom) and shows additional controls for the custom frame range when
@@ -65,7 +57,7 @@ export default function RecordingRangeControl(props: RecordingRangeControlProps)
     setScaleLevelIndex,
     recordingAxis,
     setRecordingAxis,
-    // totalFrames,
+    totalFrames,
     rangeMode,
     customMin,
     customMax,
@@ -108,16 +100,6 @@ export default function RecordingRangeControl(props: RecordingRangeControlProps)
     ];
     return options;
   }, [viewMode]);
-  const totalFrames = multiscaleDims?.[scaleLevelIndex]?.shape?.[RECORDING_AXIS_TO_DIM_INDEX[recordingAxis]] ?? 0;
-  const prevTotalFramesRef = useRef(totalFrames);
-
-  useEffect(() => {
-    if (totalFrames !== prevTotalFramesRef.current) {
-      prevTotalFramesRef.current = totalFrames;
-      setCustomMin(clamp(customMin, 1, totalFrames));
-      setCustomMax(clamp(customMax, 1, totalFrames));
-    }
-  }, [totalFrames, customMin, customMax, setCustomMin, setCustomMax]);
 
   // Update min and max if total frames change
 

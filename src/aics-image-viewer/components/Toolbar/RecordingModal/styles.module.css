@@ -80,6 +80,13 @@
 
   > :global(.ant-select-content) {
     text-align: left;
+    color: var(--color-button-tertiary-text);
+  }
+
+  &:global(.ant-select-disabled) {
+    :global(.ant-select-suffix) {
+      display: none;
+    }
   }
 }
 

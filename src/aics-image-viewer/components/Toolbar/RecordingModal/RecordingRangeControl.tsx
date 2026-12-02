@@ -1,5 +1,5 @@
 import type { VolumeDims } from "@aics/vole-core";
-import { Card, InputNumber, Radio, type RadioChangeEvent, Select, Space } from "antd";
+import { Card, InputNumber, Radio, type RadioChangeEvent, Select, Space, Tooltip } from "antd";
 import React, { type ReactElement, useRef } from "react";
 
 import { clamp } from "../../../shared/utils/math";
@@ -84,26 +84,34 @@ export default function RecordingRangeControl(props: RecordingRangeControlProps)
   return (
     <Card size="small" title="Data resolution and range">
       <SettingsContainer>
-        {multiscaleDims !== undefined && multiscaleDims.length > 1 && (
+        {multiscaleDims !== undefined && multiscaleDims.length >= 1 && (
           <SettingsItem label="Resolution" htmlFor={RecordingRangeControlHtmlIds.RESOLUTION_SELECT}>
             <FlexRow ref={containerRef}>
-              <Select
-                id={RecordingRangeControlHtmlIds.RESOLUTION_SELECT}
-                value={scaleLevelIndex}
-                onChange={setScaleLevelIndex}
-                disabled={isRecording}
-                options={multiscaleDims.map((dims, index) => {
-                  const [_t, _c, z, y, x] = dims.shape;
-                  return {
-                    value: index,
-                    label: `${x} × ${y} × ${z}`,
-                  };
-                })}
-                className={styles.scaleLevelSelect}
-                classNames={{ popup: { root: styles.scaleLevelSelectList } }}
+              <Tooltip
+                title="No other resolution available"
+                disabled={multiscaleDims.length > 1}
+                placement="right"
                 getPopupContainer={() => containerRef.current ?? document.body}
-                placement={"bottomLeft"}
-              />
+              >
+                <Select
+                  id={RecordingRangeControlHtmlIds.RESOLUTION_SELECT}
+                  value={scaleLevelIndex}
+                  onChange={setScaleLevelIndex}
+                  disabled={isRecording || multiscaleDims.length === 1}
+                  options={multiscaleDims.map((dims, index) => {
+                    const [_t, _c, z, y, x] = dims.shape;
+                    return {
+                      value: index,
+                      label: `${x} × ${y} × ${z}`,
+                      title: "",
+                    };
+                  })}
+                  className={styles.scaleLevelSelect}
+                  classNames={{ popup: { root: styles.scaleLevelSelectList } }}
+                  getPopupContainer={() => containerRef.current ?? document.body}
+                  placement={"bottomLeft"}
+                />
+              </Tooltip>
             </FlexRow>
           </SettingsItem>
         )}

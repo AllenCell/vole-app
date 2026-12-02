@@ -7,7 +7,7 @@ import { clamp } from "../../../shared/utils/math";
 import type PlayControls from "../../../shared/utils/playControls";
 import { select, useViewerState } from "../../../state/store";
 import { FlexColumnAlignCenter, FlexRowAlignCenter } from "../../shared/utils";
-import { RangeMode, RecordingMode, VideoQuality } from "./types";
+import { RangeMode, RecordingAxis, RecordingMode, VideoQuality } from "./types";
 import {
   getApproximateVideoFilesizeMb,
   getCanvasDimensions,
@@ -127,7 +127,7 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
   const [errorText, setErrorText] = useState("");
   const [recordingMode, setRecordingMode] = useState(RecordingMode.SCREENSHOT);
 
-  //// Multiscale level
+  //// Multiscale level and axis
   const useExactScaleLevel = useViewerState(select("useExactScaleLevel"));
   const scaleLevelIndex = useViewerState(select("scaleLevelIndex"));
   const [targetScaleLevel, setTargetScaleLevel] = useState<number>(
@@ -138,6 +138,8 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
   // reset it afterwards.
   const prevUseExactScaleLevelRef = useRef(useExactScaleLevel);
   const prevScaleLevelIndexRef = useRef(scaleLevelIndex);
+
+  const [recordingAxis, setRecordingAxis] = useState(RecordingAxis.T);
 
   //// Frame range
   const totalFrames = volume.imageInfo.times;
@@ -517,6 +519,8 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
                 multiscaleDims={multiscaleDims}
                 scaleLevelIndex={targetScaleLevel}
                 setScaleLevelIndex={setTargetScaleLevel}
+                recordingAxis={recordingAxis}
+                setRecordingAxis={setRecordingAxis}
               />
             )}
             <RecordingDimensionControls

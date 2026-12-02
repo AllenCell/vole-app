@@ -82,12 +82,13 @@ export default function RecordingRangeControl(props: RecordingRangeControlProps)
   };
 
   return (
-    <Card size="small" title="Resolution and range">
+    <Card size="small" title="Data resolution and range">
       <SettingsContainer>
         {multiscaleDims !== undefined && multiscaleDims.length > 1 && (
-          <SettingsItem label="Resolution">
-            <FlexRow ref={containerRef} style={{ position: "relative" }}>
+          <SettingsItem label="Resolution" htmlFor={RecordingRangeControlHtmlIds.RESOLUTION_SELECT}>
+            <FlexRow ref={containerRef}>
               <Select
+                id={RecordingRangeControlHtmlIds.RESOLUTION_SELECT}
                 value={scaleLevelIndex}
                 onChange={setScaleLevelIndex}
                 disabled={isRecording}
@@ -106,7 +107,11 @@ export default function RecordingRangeControl(props: RecordingRangeControlProps)
             </FlexRow>
           </SettingsItem>
         )}
-        <SettingsItem label="Frame range" labelStyle={{ marginBottom: "auto" }}>
+        <SettingsItem
+          label="Frame range"
+          labelStyle={{ marginBottom: "auto" }}
+          htmlFor={RecordingRangeControlHtmlIds.FRAME_RANGE_RADIO}
+        >
           <Radio.Group
             className={styles.rangeRadioGroup}
             // TODO: Use fieldset + label to align with accessibility standards
@@ -115,10 +120,9 @@ export default function RecordingRangeControl(props: RecordingRangeControlProps)
               setRangeMode(e.target.value);
             }}
             disabled={isRecording}
-            id={RecordingRangeControlHtmlIds.FRAME_RANGE_RADIO}
           >
             <Space orientation="vertical" align="start">
-              <Radio value={RangeMode.ALL}>
+              <Radio value={RangeMode.ALL} id={RecordingRangeControlHtmlIds.FRAME_RANGE_RADIO}>
                 All frames
                 {rangeMode === RangeMode.ALL && (
                   <span className={styles.hintText} style={{ marginLeft: "6px" }}>

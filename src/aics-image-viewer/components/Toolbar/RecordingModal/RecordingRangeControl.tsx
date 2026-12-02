@@ -1,10 +1,13 @@
 import type { VolumeDims } from "@aics/vole-core";
 import { Card, InputNumber, Radio, type RadioChangeEvent, Select, Space, Tooltip } from "antd";
-import React, { type ReactElement, useRef } from "react";
+import type { BaseOptionType } from "antd/es/select";
+import React, { type ReactElement, useEffect, useMemo, useRef } from "react";
 
 import { clamp } from "../../../shared/utils/math";
+import { useViewerState } from "../../../state/store";
+import { ViewMode } from "../../../state/types";
 import { FlexRow, FlexRowAlignCenter } from "../../shared/utils";
-import { RangeMode } from "./types";
+import { RangeMode, RecordingAxis } from "./types";
 import { getFrameCount } from "./utils";
 
 import { SettingsContainer, SettingsItem } from "../../shared/SettingsContainer";
@@ -15,6 +18,9 @@ type RecordingRangeControlProps = {
   multiscaleDims?: VolumeDims[];
   scaleLevelIndex: number;
   setScaleLevelIndex: (scaleLevelIndex: number) => void;
+
+  recordingAxis: RecordingAxis;
+  setRecordingAxis: (recordingAxis: RecordingAxis) => void;
 
   totalFrames: number;
   rangeMode: RangeMode;
@@ -39,6 +45,14 @@ const enum RecordingRangeControlHtmlIds {
   FRAME_CUSTOM_RANGE_FRAME_INCREMENT_INPUT = "recording-modal-frame-custom-range-frame-increment-input",
 }
 
+const RECORDING_AXIS_TO_DIM_INDEX: Record<RecordingAxis, number> = {
+  [RecordingAxis.T]: 0,
+  // C=1 skipped/not recordable
+  [RecordingAxis.Z]: 2,
+  [RecordingAxis.Y]: 3,
+  [RecordingAxis.X]: 4,
+};
+
 /**
  * Styled card that allows users to select a frame range (all, current, or
  * custom) and shows additional controls for the custom frame range when
@@ -49,7 +63,9 @@ export default function RecordingRangeControl(props: RecordingRangeControlProps)
     multiscaleDims,
     scaleLevelIndex,
     setScaleLevelIndex,
-    totalFrames,
+    recordingAxis,
+    setRecordingAxis,
+    // totalFrames,
     rangeMode,
     customMin,
     customMax,
@@ -62,6 +78,47 @@ export default function RecordingRangeControl(props: RecordingRangeControlProps)
   } = props;
 
   const containerRef = useRef<HTMLDivElement | null>(null);
+
+  const viewMode = useViewerState.getState().viewMode;
+  const axisOptions = useMemo(() => {
+    const options: BaseOptionType[] = [];
+    options.push({
+      label: "T",
+      value: RecordingAxis.T,
+    });
+    // TODO: also add all of these when in triple axis mode
+    if (viewMode === ViewMode.xy) {
+      options.push({
+        label: "Z",
+        value: RecordingAxis.Z,
+      });
+    }
+    if (viewMode === ViewMode.xz) {
+      options.push({
+        label: "Y",
+        value: RecordingAxis.Y,
+      });
+    }
+    if (viewMode === ViewMode.yz) {
+      options.push({
+        label: "X",
+        value: RecordingAxis.X,
+      });
+    }
+    return options;
+  }, [viewMode]);
+  const totalFrames = multiscaleDims?.[scaleLevelIndex]?.shape?.[RECORDING_AXIS_TO_DIM_INDEX[recordingAxis]] ?? 0;
+  const prevTotalFramesRef = useRef(totalFrames);
+
+  useEffect(() => {
+    if (totalFrames !== prevTotalFramesRef.current) {
+      prevTotalFramesRef.current = totalFrames;
+      setCustomMin(clamp(customMin, 1, totalFrames));
+      setCustomMax(clamp(customMax, 1, totalFrames));
+    }
+  }, [totalFrames, customMin, customMax, setCustomMin, setCustomMax]);
+
+  // Update min and max if total frames change
 
   const customRangeFrames = getFrameCount(customMin, customMax, frameIncrement);
 
@@ -82,7 +139,7 @@ export default function RecordingRangeControl(props: RecordingRangeControlProps)
   };
 
   return (
-    <Card size="small" title="Data resolution and range">
+    <Card size="small" title="Data resolution and range" ref={containerRef}>
       <SettingsContainer>
         {multiscaleDims !== undefined && multiscaleDims.length >= 1 && (
           <SettingsItem label="Resolution" htmlFor={RecordingRangeControlHtmlIds.RESOLUTION_SELECT}>
@@ -115,6 +172,19 @@ export default function RecordingRangeControl(props: RecordingRangeControlProps)
             </FlexRow>
           </SettingsItem>
         )}
+
+        <SettingsItem label="Axis">
+          <FlexRow>
+            <Select
+              value={recordingAxis}
+              onChange={setRecordingAxis}
+              disabled={isRecording}
+              options={axisOptions}
+              getPopupContainer={() => containerRef.current ?? document.body}
+            />
+          </FlexRow>
+        </SettingsItem>
+
         <SettingsItem
           label="Frame range"
           labelStyle={{ marginBottom: "auto" }}

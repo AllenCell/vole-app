@@ -81,30 +81,31 @@ export default function RecordingRangeControl(props: RecordingRangeControlProps)
 
   const viewMode = useViewerState.getState().viewMode;
   const axisOptions = useMemo(() => {
-    const options: BaseOptionType[] = [];
-    options.push({
-      label: "T",
-      value: RecordingAxis.T,
-    });
-    // TODO: also add all of these when in triple axis mode
-    if (viewMode === ViewMode.xy) {
-      options.push({
+    const options: BaseOptionType[] = [
+      {
+        label: "T",
+        value: RecordingAxis.T,
+        disabled: false,
+      },
+      {
         label: "Z",
         value: RecordingAxis.Z,
-      });
-    }
-    if (viewMode === ViewMode.xz) {
-      options.push({
+        disabled: viewMode !== ViewMode.xy,
+        title: "Requires XY view",
+      },
+      {
         label: "Y",
         value: RecordingAxis.Y,
-      });
-    }
-    if (viewMode === ViewMode.yz) {
-      options.push({
+        disabled: viewMode !== ViewMode.xz,
+        title: "Requires XZ view",
+      },
+      {
         label: "X",
         value: RecordingAxis.X,
-      });
-    }
+        disabled: viewMode !== ViewMode.yz,
+        title: "Requires YZ view",
+      },
+    ];
     return options;
   }, [viewMode]);
   const totalFrames = multiscaleDims?.[scaleLevelIndex]?.shape?.[RECORDING_AXIS_TO_DIM_INDEX[recordingAxis]] ?? 0;
@@ -141,6 +142,30 @@ export default function RecordingRangeControl(props: RecordingRangeControlProps)
   return (
     <Card size="small" title="Data resolution and range" ref={containerRef}>
       <SettingsContainer>
+        <SettingsItem label="Axis" style={{ marginBottom: "6px" }}>
+          <Radio.Group
+            className={styles.rangeRadioGroup}
+            value={recordingAxis}
+            onChange={(e) => setRecordingAxis(e.target.value)}
+          >
+            <Space orientation="horizontal">
+              {axisOptions.map((option) => (
+                <Tooltip
+                  title={option.title}
+                  disabled={!option.disabled}
+                  placement="top"
+                  getPopupContainer={() => containerRef.current ?? document.body}
+                  key={option.value}
+                >
+                  <Radio key={option.value} value={option.value} disabled={option.disabled}>
+                    {option.label}
+                  </Radio>
+                </Tooltip>
+              ))}
+            </Space>
+          </Radio.Group>
+        </SettingsItem>
+
         {multiscaleDims !== undefined && multiscaleDims.length >= 1 && (
           <SettingsItem label="Resolution" htmlFor={RecordingRangeControlHtmlIds.RESOLUTION_SELECT}>
             <FlexRow ref={containerRef}>
@@ -172,18 +197,6 @@ export default function RecordingRangeControl(props: RecordingRangeControlProps)
             </FlexRow>
           </SettingsItem>
         )}
-
-        <SettingsItem label="Axis">
-          <FlexRow>
-            <Select
-              value={recordingAxis}
-              onChange={setRecordingAxis}
-              disabled={isRecording}
-              options={axisOptions}
-              getPopupContainer={() => containerRef.current ?? document.body}
-            />
-          </FlexRow>
-        </SettingsItem>
 
         <SettingsItem
           label="Frame range"

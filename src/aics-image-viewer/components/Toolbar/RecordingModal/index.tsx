@@ -405,7 +405,7 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
     <div ref={modalContainerRef}>
       <Modal
         className={styles.exportModal}
-        title="Recording"
+        title="Record"
         open={isModalOpen}
         // Do not allow cancellation of modal by clicking outside it when recording
         mask={{ closable: !isRecording }}

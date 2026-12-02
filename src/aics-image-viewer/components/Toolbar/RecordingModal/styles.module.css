@@ -77,7 +77,6 @@
 
 .scaleLevelSelect {
   min-width: 150px;
-  margin-right: auto;
 
   > :global(.ant-select-content) {
     text-align: left;

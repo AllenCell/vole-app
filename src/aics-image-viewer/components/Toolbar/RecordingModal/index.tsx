@@ -68,7 +68,7 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
   const viewMode = useViewerState(select("viewMode"));
 
   const originalFrameRef = useRef(0);
-  const originalSliceRef = useRef<XYZ<number>>({ x: 0, y: 0, z: 0 });
+  const originalSliceRef = useRef<XYZ<number>>({ x: 0.5, y: 0.5, z: 0.5 });
   const modalContainerRef = useRef<HTMLDivElement | null>(null);
   const exportModalRef = useRef<HTMLDivElement | null>(null);
 
@@ -170,6 +170,14 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
   //// MARK: State Handlers
   //////////////////////////////////////////////////////////
 
+  // Bound max and min by the total number of steps when the modal is open.
+  useEffect(() => {
+    if (isModalOpen) {
+      setCustomMin((min) => clamp(min, 0, totalSteps));
+      setCustomMax((max) => clamp(max, 0, totalSteps));
+    }
+  }, [isModalOpen, totalSteps]);
+
   // On open, stop viewer motion and store initial state
   const currentMultiscaleRef = useRef(multiscaleIndex ?? 0);
   currentMultiscaleRef.current = multiscaleIndex ?? 0;
@@ -194,6 +202,7 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
     }
   }, [isModalOpen, changeViewerSetting, playControls, view3d]);
 
+  /** Sets the slice in a [0, 1] normalized range for the given axis. */
   const setSlice = useCallback(
     (axisName: "x" | "y" | "z", slice: number) => {
       const totalSlices = volume.imageInfo.volumeSize[axisName];
@@ -208,7 +217,7 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
     [view3d, volume]
   );
 
-  const restoreSlice = useCallback(() => {
+  const restoreOriginalSlice = useCallback(() => {
     if (viewMode === ViewMode.threeD) {
       return;
     }
@@ -221,7 +230,7 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
     (open: boolean): void => {
       if (!open) {
         view3d.setTime(volume, originalFrameRef.current);
-        restoreSlice();
+        restoreOriginalSlice();
         useViewerState.setState({
           useExactScaleLevel: prevUseExactScaleLevelRef.current,
           scaleLevelIndex: prevScaleLevelIndexRef.current,
@@ -229,7 +238,7 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
       }
       _setIsModalOpen(open);
     },
-    [_setIsModalOpen, view3d, volume, restoreSlice]
+    [_setIsModalOpen, view3d, volume, restoreOriginalSlice]
   );
 
   // Validate selected axis against view mode when the modal is open. This
@@ -250,14 +259,6 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
       setRecordingAxis(RecordingAxis.T);
     }
   }, [isModalOpen, viewMode, recordingAxis]);
-
-  // Bound max and min by the total number of steps when the modal is open.
-  useEffect(() => {
-    if (isModalOpen) {
-      setCustomMin((min) => clamp(min, 0, totalSteps));
-      setCustomMax((max) => clamp(max, 0, totalSteps));
-    }
-  }, [isModalOpen, totalSteps]);
 
   // Synchronize selected scale level to viewer state on change
   useEffect(() => {
@@ -289,7 +290,7 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
       recorderRef.current?.abort();
       // Reset the frame number (clean up!)
       await view3d.setTime(volume, originalFrameRef.current);
-      restoreSlice();
+      restoreOriginalSlice();
       setIsRecording(false);
       recorderRef.current = null;
       setIsPlayingCloseAnimation(false);
@@ -300,7 +301,7 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
         setIsModalOpen(false);
       }
     },
-    [view3d, volume, playControls, restoreSlice, setCanvasResolution, setIsModalOpen]
+    [view3d, volume, playControls, restoreOriginalSlice, setCanvasResolution, setIsModalOpen]
   );
 
   const handleCancel = async (): Promise<void> => {
@@ -368,10 +369,7 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
       } else {
         const axisName = recordingAxis === RecordingAxis.Y ? "y" : "x";
         const slice = frame / totalSteps;
-        const oneSlice = 1 / totalSteps;
-        const axisMin = slice;
-        const axisMax = slice + oneSlice;
-        view3d.setAxisClip(volume, axisName as VCAxisName, axisMin - 0.5, axisMax - 0.5, true);
+        setSlice(axisName as VCAxisName, slice);
       }
       view3d.redraw(true);
       // Update cropping preview with frame

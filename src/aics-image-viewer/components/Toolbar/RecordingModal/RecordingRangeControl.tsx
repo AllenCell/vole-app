@@ -1,6 +1,5 @@
 import type { VolumeDims } from "@aics/vole-core";
 import { Card, InputNumber, Radio, type RadioChangeEvent, Select, Space, Tooltip } from "antd";
-import type { BaseOptionType } from "antd/es/select";
 import React, { type ReactElement, useMemo, useRef } from "react";
 
 import { clamp } from "../../../shared/utils/math";
@@ -39,6 +38,7 @@ type RecordingRangeControlProps = {
 
 const enum RecordingRangeControlHtmlIds {
   RESOLUTION_SELECT = "recording-modal-resolution-select",
+  AXIS_RADIO = "recording-modal-axis-radio",
   FRAME_RANGE_RADIO = "recording-modal-frame-range-radio",
   FRAME_RANGE_RADIO_LABEL_ID = "recording-modal-frame-range-radio-label",
   FRAME_CUSTOM_RANGE_INPUT = "recording-modal-frame-custom-range-input",
@@ -73,7 +73,7 @@ export default function RecordingRangeControl(props: RecordingRangeControlProps)
 
   const viewMode = useViewerState.getState().viewMode;
   const axisOptions = useMemo(() => {
-    const options: BaseOptionType[] = [
+    return [
       {
         label: "T",
         value: RecordingAxis.T,
@@ -83,22 +83,21 @@ export default function RecordingRangeControl(props: RecordingRangeControlProps)
         label: "Z",
         value: RecordingAxis.Z,
         disabled: viewMode !== ViewMode.xy,
-        title: "Requires XY view",
+        disabledTitle: "Requires XY view",
       },
       {
         label: "Y",
         value: RecordingAxis.Y,
         disabled: viewMode !== ViewMode.xz,
-        title: "Requires XZ view",
+        disabledTitle: "Requires XZ view",
       },
       {
         label: "X",
         value: RecordingAxis.X,
         disabled: viewMode !== ViewMode.yz,
-        title: "Requires YZ view",
+        disabledTitle: "Requires YZ view",
       },
     ];
-    return options;
   }, [viewMode]);
 
   const customRangeFrames = getFrameCount(customMin, customMax, frameIncrement);
@@ -122,17 +121,18 @@ export default function RecordingRangeControl(props: RecordingRangeControlProps)
   return (
     <Card size="small" title="Data resolution and range" ref={containerRef}>
       <SettingsContainer indentPx={props.indentPx}>
-        <SettingsItem label="Axis" style={{ marginBottom: "6px" }}>
+        <SettingsItem label="Axis" style={{ marginBottom: "6px" }} htmlFor={RecordingRangeControlHtmlIds.AXIS_RADIO}>
           <Radio.Group
             className={styles.rangeRadioGroup}
             value={recordingAxis}
             onChange={(e) => setRecordingAxis(e.target.value)}
+            id={RecordingRangeControlHtmlIds.AXIS_RADIO}
           >
             <Space orientation="horizontal">
               {axisOptions.map((option) => (
                 <Tooltip
-                  title={option.title}
-                  disabled={!option.disabled}
+                  title={option.disabledTitle}
+                  disabled={!option.disabled || !option.disabledTitle}
                   placement="top"
                   getPopupContainer={() => containerRef.current ?? document.body}
                   key={option.value}

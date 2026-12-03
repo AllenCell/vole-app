@@ -83,7 +83,6 @@ const selectAxisClipUpdateInfo = (axis: AxisName): ((store: ViewerStore) => Axis
 export const subscribeImageToState = (store: typeof useViewerState, view3d: View3d, image: Volume): (() => void) => {
   const axisClipUpdater = (axis: AxisName) => {
     return ({ region: [minval, maxval], slice, viewMode }: AxisClipUpdateInfo) => {
-      const isOrthoAxis = true;
       let axismin = 0.0;
       let axismax = 1.0;
       if (viewMode === ViewMode.threeD) {
@@ -110,7 +109,7 @@ export const subscribeImageToState = (store: typeof useViewerState, view3d: View
       }
 
       // view3d wants the coordinates in the -0.5 to 0.5 range
-      view3d.setAxisClip(image, axis as VCAxisName, axismin - 0.5, axismax - 0.5, isOrthoAxis);
+      view3d.setAxisClip(image, axis as VCAxisName, axismin - 0.5, axismax - 0.5, true);
       // TODO necessary?
       // view3d.setCameraMode(viewMode);
       // TODO under some circumstances, this effect will trigger a load. Ideally, this would be reflected in the load

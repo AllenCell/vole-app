@@ -20,5 +20,5 @@ export const enum RecordingAxis {
   X,
   Y,
   Z,
+  // TODO: Turntable rotation
 }
-// TODO: Autorotation

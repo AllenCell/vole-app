@@ -1,10 +1,10 @@
-import { Button, Collapse, type CollapseProps, Flex } from "antd";
+import { Collapse, type CollapseProps, Flex } from "antd";
 import React, { type ReactElement } from "react";
 
 import CustomizeWidget, { type CustomizeWidgetProps } from "../CustomizeWidget";
 import GlobalVolumeControls, { type GlobalVolumeControlsProps } from "../GlobalVolumeControls";
-import PlaybackSettings from "../PlaybackSettings";
 import ResetButton from "./ResetButton";
+import PlaybackSettings from "../PlaybackSettings";
 
 type AdvancedSettingsProps = {
   visibleControls: GlobalVolumeControlsProps["visibleControls"] & CustomizeWidgetProps["visibleControls"];
@@ -54,7 +54,6 @@ export default function AdvancedSettings(props: AdvancedSettingsProps): ReactEle
           popupDescription="All viewer settings, including the channel settings, color presets, playback settings, and rendering settings, will be reset to the initial view. This cannot be undone."
           onConfirm={props.resetToInitialViewerState}
         ></ResetButton>
-        <Button>Reset settings</Button>
       </Flex>
     </Flex>
   );

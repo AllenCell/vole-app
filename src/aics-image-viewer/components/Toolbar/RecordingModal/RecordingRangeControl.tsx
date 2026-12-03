@@ -101,8 +101,6 @@ export default function RecordingRangeControl(props: RecordingRangeControlProps)
     return options;
   }, [viewMode]);
 
-  // Update min and max if total frames change
-
   const customRangeFrames = getFrameCount(customMin, customMax, frameIncrement);
 
   const onSetMin: (value: number) => void = (value) => {
@@ -123,7 +121,7 @@ export default function RecordingRangeControl(props: RecordingRangeControlProps)
 
   return (
     <Card size="small" title="Data resolution and range" ref={containerRef}>
-      <SettingsContainer>
+      <SettingsContainer indentPx={props.indentPx}>
         <SettingsItem label="Axis" style={{ marginBottom: "6px" }}>
           <Radio.Group
             className={styles.rangeRadioGroup}
@@ -150,7 +148,7 @@ export default function RecordingRangeControl(props: RecordingRangeControlProps)
 
         {multiscaleDims !== undefined && multiscaleDims.length >= 1 && (
           <SettingsItem label="Resolution" htmlFor={RecordingRangeControlHtmlIds.RESOLUTION_SELECT}>
-            <FlexRow ref={containerRef}>
+            <FlexRow>
               <Tooltip
                 title="No other resolution available"
                 disabled={multiscaleDims.length > 1}
@@ -207,7 +205,7 @@ export default function RecordingRangeControl(props: RecordingRangeControlProps)
 
               {rangeMode === RangeMode.CUSTOM ? (
                 // Render the custom range input in the radio list if selected
-                <SettingsContainer indentPx={props.indentPx} className={styles.customRangeSettingsContainer}>
+                <SettingsContainer labelWidth="80px" className={styles.customRangeSettingsContainer}>
                   <SettingsItem label="Range" htmlFor={RecordingRangeControlHtmlIds.FRAME_CUSTOM_RANGE_INPUT}>
                     <FlexRowAlignCenter className={styles.flexRowWrap}>
                       <InputNumber

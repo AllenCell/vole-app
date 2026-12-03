@@ -1,8 +1,9 @@
-import type { View3d, Volume, VolumeDims } from "@aics/vole-core";
+import type { AxisName as VCAxisName, View3d, Volume, VolumeDims } from "@aics/vole-core";
 import { Button, Input, InputNumber, Modal, Radio, Tooltip } from "antd";
 import React, { type ReactElement, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { TOOLTIP_TRIGGER } from "../../../shared/constants";
+import type { XYZ } from "../../../shared/types";
 import { clamp } from "../../../shared/utils/math";
 import type PlayControls from "../../../shared/utils/playControls";
 import { select, useViewerState } from "../../../state/store";
@@ -58,8 +59,6 @@ type RecordingModalProps = {
 const RECORDING_CARD_SETTINGS_INDENT_PX = 5;
 const RECORDING_SETTINGS_INDENT_PX = 18;
 
-// MARK: Helpers
-
 export default function RecordingModal(props: RecordingModalProps): ReactElement {
   //////////////////////////////////////////////////////////
   //// MARK: State
@@ -69,6 +68,7 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
   const viewMode = useViewerState(select("viewMode"));
 
   const originalFrameRef = useRef(0);
+  const originalSliceRef = useRef<XYZ<number>>({ x: 0, y: 0, z: 0 });
   const modalContainerRef = useRef<HTMLDivElement | null>(null);
   const exportModalRef = useRef<HTMLDivElement | null>(null);
 
@@ -83,45 +83,7 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
     multiscaleDims,
   } = props;
 
-  // Restore the original frame + multiscale level on close.
-  const setIsModalOpen = useCallback(
-    (open: boolean): void => {
-      if (!open) {
-        view3d.setTime(volume, originalFrameRef.current);
-        useViewerState.setState({
-          useExactScaleLevel: prevUseExactScaleLevelRef.current,
-          scaleLevelIndex: prevScaleLevelIndexRef.current,
-        });
-      }
-      _setIsModalOpen(open);
-    },
-    [_setIsModalOpen, view3d, volume]
-  );
-
   const [image, setImage] = useState<string>();
-
-  // Stop viewer motion and store initial state on open
-  const currentMultiscaleRef = useRef(multiscaleIndex ?? 0);
-  currentMultiscaleRef.current = multiscaleIndex ?? 0;
-  useEffect(() => {
-    if (isModalOpen) {
-      playControls.pause();
-      setErrorText("");
-      // Save the current frame and scale level to restore on close
-      originalFrameRef.current = useViewerState.getState().time;
-      prevUseExactScaleLevelRef.current = useViewerState.getState().useExactScaleLevel;
-      prevScaleLevelIndexRef.current = useViewerState.getState().scaleLevelIndex;
-      // Reset target scale level to the current scale level
-      setTargetScaleLevel(
-        useViewerState.getState().useExactScaleLevel
-          ? useViewerState.getState().scaleLevelIndex
-          : currentMultiscaleRef.current
-      );
-      // Disable auto-rotation
-      changeViewerSetting("autorotate", false);
-      view3d.capture((dataUrl: string) => setImage(dataUrl));
-    }
-  }, [isModalOpen, changeViewerSetting, playControls, view3d]);
 
   const [isRecording, setIsRecording] = useState(false);
   const [isPlayingCloseAnimation, setIsPlayingCloseAnimation] = useState(false);
@@ -208,6 +170,67 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
   //// MARK: State Handlers
   //////////////////////////////////////////////////////////
 
+  // On open, stop viewer motion and store initial state
+  const currentMultiscaleRef = useRef(multiscaleIndex ?? 0);
+  currentMultiscaleRef.current = multiscaleIndex ?? 0;
+  useEffect(() => {
+    if (isModalOpen) {
+      playControls.pause();
+      setErrorText("");
+      // Save the current frame and scale level to restore on close
+      originalFrameRef.current = useViewerState.getState().time;
+      originalSliceRef.current = useViewerState.getState().slice;
+      prevUseExactScaleLevelRef.current = useViewerState.getState().useExactScaleLevel;
+      prevScaleLevelIndexRef.current = useViewerState.getState().scaleLevelIndex;
+      // Reset target scale level to the current scale level
+      setTargetScaleLevel(
+        useViewerState.getState().useExactScaleLevel
+          ? useViewerState.getState().scaleLevelIndex
+          : currentMultiscaleRef.current
+      );
+      // Disable auto-rotation
+      changeViewerSetting("autorotate", false);
+      view3d.capture((dataUrl: string) => setImage(dataUrl));
+    }
+  }, [isModalOpen, changeViewerSetting, playControls, view3d]);
+
+  const setSlice = useCallback(
+    (axisName: "x" | "y" | "z", slice: number, totalSlices: number) => {
+      const oneSlice = 1 / totalSlices;
+      const axisMin = slice;
+      const axisMax = slice + oneSlice;
+      view3d.setAxisClip(volume, axisName as VCAxisName, axisMin - 0.5, axisMax - 0.5, true);
+      if (axisName === "z") {
+        view3d.setZSlice(volume, Math.round(slice * totalSlices));
+      }
+    },
+    [view3d, volume]
+  );
+
+  const restoreSlice = useCallback(() => {
+    if (viewMode === ViewMode.threeD) {
+      return;
+    }
+    const axisName = viewMode === ViewMode.xy ? "z" : viewMode === ViewMode.xz ? "y" : "x";
+    setSlice(axisName, originalSliceRef.current[axisName], totalSteps);
+  }, [viewMode, setSlice, totalSteps]);
+
+  // Restore the original frame + multiscale level on close.
+  const setIsModalOpen = useCallback(
+    (open: boolean): void => {
+      if (!open) {
+        view3d.setTime(volume, originalFrameRef.current);
+        restoreSlice();
+        useViewerState.setState({
+          useExactScaleLevel: prevUseExactScaleLevelRef.current,
+          scaleLevelIndex: prevScaleLevelIndexRef.current,
+        });
+      }
+      _setIsModalOpen(open);
+    },
+    [_setIsModalOpen, view3d, volume, restoreSlice]
+  );
+
   // Validate selected axis against view mode when the modal is open. This
   // prevents changes to the view mode from updating user selections while the
   // modal is closed.
@@ -265,6 +288,7 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
       recorderRef.current?.abort();
       // Reset the frame number (clean up!)
       await view3d.setTime(volume, originalFrameRef.current);
+      restoreSlice();
       setIsRecording(false);
       recorderRef.current = null;
       setIsPlayingCloseAnimation(false);
@@ -275,7 +299,7 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
         setIsModalOpen(false);
       }
     },
-    [view3d, volume, playControls, setCanvasResolution, setIsModalOpen]
+    [view3d, volume, playControls, restoreSlice, setCanvasResolution, setIsModalOpen]
   );
   const handleCancel = async (): Promise<void> => {
     if (!isRecording) {
@@ -333,7 +357,20 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
     setCanvasResolution(canvasDimensionsPx);
 
     const setFrame = async (frame: number): Promise<void> => {
-      await view3d.setTime(volume, frame);
+      if (recordingAxis === RecordingAxis.T) {
+        await view3d.setTime(volume, frame);
+      } else if (recordingAxis === RecordingAxis.Z) {
+        // TODO: Also handle triple slice indices
+        // e.g. view3d.setTripleSliceIndex
+        view3d.setZSlice(volume, frame);
+      } else {
+        const axisName = recordingAxis === RecordingAxis.Y ? "y" : "x";
+        const slice = frame / totalSteps;
+        const oneSlice = 1 / totalSteps;
+        const axisMin = slice;
+        const axisMax = slice + oneSlice;
+        view3d.setAxisClip(volume, axisName as VCAxisName, axisMin - 0.5, axisMax - 0.5, true);
+      }
       view3d.redraw(true);
       // Update cropping preview with frame
       view3d.capture((dataUrl) => setImage(dataUrl));

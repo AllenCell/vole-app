@@ -195,7 +195,8 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
   }, [isModalOpen, changeViewerSetting, playControls, view3d]);
 
   const setSlice = useCallback(
-    (axisName: "x" | "y" | "z", slice: number, totalSlices: number) => {
+    (axisName: "x" | "y" | "z", slice: number) => {
+      const totalSlices = volume.imageInfo.volumeSize[axisName];
       const oneSlice = 1 / totalSlices;
       const axisMin = slice;
       const axisMax = slice + oneSlice;
@@ -212,8 +213,8 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
       return;
     }
     const axisName = viewMode === ViewMode.xy ? "z" : viewMode === ViewMode.xz ? "y" : "x";
-    setSlice(axisName, originalSliceRef.current[axisName], totalSteps);
-  }, [viewMode, setSlice, totalSteps]);
+    setSlice(axisName, originalSliceRef.current[axisName]);
+  }, [viewMode, setSlice]);
 
   // Restore the original frame + multiscale level on close.
   const setIsModalOpen = useCallback(
@@ -301,6 +302,7 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
     },
     [view3d, volume, playControls, restoreSlice, setCanvasResolution, setIsModalOpen]
   );
+
   const handleCancel = async (): Promise<void> => {
     if (!isRecording) {
       setIsModalOpen(false);

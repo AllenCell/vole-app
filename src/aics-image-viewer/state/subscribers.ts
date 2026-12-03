@@ -1,4 +1,10 @@
-import { RENDERMODE_PATHTRACE, RENDERMODE_RAYMARCH, type AxisName as VCAxisName, type View3d, type Volume } from "@aics/vole-core";
+import {
+  RENDERMODE_PATHTRACE,
+  RENDERMODE_RAYMARCH,
+  type AxisName as VCAxisName,
+  type View3d,
+  type Volume,
+} from "@aics/vole-core";
 import { shallow } from "zustand/shallow";
 
 import { activeAxisMap, type AxisName } from "../shared/types";
@@ -77,7 +83,7 @@ const selectAxisClipUpdateInfo = (axis: AxisName): ((store: ViewerStore) => Axis
 export const subscribeImageToState = (store: typeof useViewerState, view3d: View3d, image: Volume): (() => void) => {
   const axisClipUpdater = (axis: AxisName) => {
     return ({ region: [minval, maxval], slice, viewMode }: AxisClipUpdateInfo) => {
-      let isOrthoAxis = false;
+      const isOrthoAxis = true;
       let axismin = 0.0;
       let axismax = 1.0;
       if (viewMode === ViewMode.threeD) {

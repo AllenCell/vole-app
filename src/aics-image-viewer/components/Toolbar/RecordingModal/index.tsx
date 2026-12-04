@@ -59,6 +59,17 @@ type RecordingModalProps = {
 const RECORDING_CARD_SETTINGS_INDENT_PX = 5;
 const RECORDING_SETTINGS_INDENT_PX = 18;
 
+const VIEW_MODE_TO_AXIS = {
+  [ViewMode.xy]: "z" as VCAxisName,
+  [ViewMode.xz]: "y" as VCAxisName,
+  [ViewMode.yz]: "x" as VCAxisName,
+};
+const RECORDING_AXIS_TO_AXIS = {
+  [RecordingAxis.X]: "x" as VCAxisName,
+  [RecordingAxis.Y]: "y" as VCAxisName,
+  [RecordingAxis.Z]: "z" as VCAxisName,
+};
+
 export default function RecordingModal(props: RecordingModalProps): ReactElement {
   //////////////////////////////////////////////////////////
   //// MARK: State
@@ -170,7 +181,9 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
   //// MARK: State Handlers
   //////////////////////////////////////////////////////////
 
-  // Bound max and min by the total number of steps when the modal is open.
+  // Bound max and min by the total number of steps, only when the modal is
+  // open. This prevents the bounds from changing unexpectedly if the user
+  // toggles between multiple view modes and back while the modal is closed.
   useEffect(() => {
     if (isModalOpen) {
       setCustomMin((min) => clamp(min, 0, totalSteps));
@@ -178,26 +191,46 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
     }
   }, [isModalOpen, totalSteps]);
 
-  // On open, stop viewer motion and store initial state
+  // Validate selected axis against view mode, only when the modal is open. This
+  // prevents changes to the view mode from updating user selections while the
+  // modal is closed.
+  useEffect(() => {
+    if (!isModalOpen) {
+      return;
+    }
+    // TODO: Also allow planar view modes when triple-axis view is selected
+    // const isTripleAxisView = ...
+    if (viewMode !== ViewMode.xy && recordingAxis === RecordingAxis.Z) {
+      setRecordingAxis(RecordingAxis.T);
+    }
+    if (viewMode !== ViewMode.xz && recordingAxis === RecordingAxis.Y) {
+      setRecordingAxis(RecordingAxis.T);
+    }
+    if (viewMode !== ViewMode.yz && recordingAxis === RecordingAxis.X) {
+      setRecordingAxis(RecordingAxis.T);
+    }
+  }, [isModalOpen, viewMode, recordingAxis]);
+
+  // On open, stop any viewer motion and store initial state
   const currentMultiscaleRef = useRef(multiscaleIndex ?? 0);
   currentMultiscaleRef.current = multiscaleIndex ?? 0;
   useEffect(() => {
     if (isModalOpen) {
-      playControls.pause();
       setErrorText("");
-      // Save the current frame and scale level to restore on close
+      // Stop playback and motion
+      changeViewerSetting("autorotate", false);
+      playControls.pause();
+      // Save the current frame, slice, and scale level to restore on close
       originalFrameRef.current = useViewerState.getState().time;
       originalSliceRef.current = useViewerState.getState().slice;
       prevUseExactScaleLevelRef.current = useViewerState.getState().useExactScaleLevel;
       prevScaleLevelIndexRef.current = useViewerState.getState().scaleLevelIndex;
-      // Reset target scale level to the current scale level
+      // Reset target scale level to whatever the onscreen scale level is
       setTargetScaleLevel(
         useViewerState.getState().useExactScaleLevel
           ? useViewerState.getState().scaleLevelIndex
           : currentMultiscaleRef.current
       );
-      // Disable auto-rotation
-      changeViewerSetting("autorotate", false);
       view3d.capture((dataUrl: string) => setImage(dataUrl));
     }
   }, [isModalOpen, changeViewerSetting, playControls, view3d]);
@@ -221,7 +254,7 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
     if (viewMode === ViewMode.threeD) {
       return;
     }
-    const axisName = viewMode === ViewMode.xy ? "z" : viewMode === ViewMode.xz ? "y" : "x";
+    const axisName = VIEW_MODE_TO_AXIS[viewMode];
     setSlice(axisName, originalSliceRef.current[axisName]);
   }, [viewMode, setSlice]);
 
@@ -240,25 +273,6 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
     },
     [_setIsModalOpen, view3d, volume, restoreOriginalSlice]
   );
-
-  // Validate selected axis against view mode when the modal is open. This
-  // prevents changes to the view mode from updating user selections while the
-  // modal is closed.
-  useEffect(() => {
-    if (!isModalOpen) {
-      return;
-    }
-    // TODO: Also allow planar view modes when triple-axis view is selected
-    if (viewMode !== ViewMode.xy && recordingAxis === RecordingAxis.Z) {
-      setRecordingAxis(RecordingAxis.T);
-    }
-    if (viewMode !== ViewMode.xz && recordingAxis === RecordingAxis.Y) {
-      setRecordingAxis(RecordingAxis.T);
-    }
-    if (viewMode !== ViewMode.yz && recordingAxis === RecordingAxis.X) {
-      setRecordingAxis(RecordingAxis.T);
-    }
-  }, [isModalOpen, viewMode, recordingAxis]);
 
   // Synchronize selected scale level to viewer state on change
   useEffect(() => {
@@ -297,6 +311,8 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
       setPercentComplete(0);
       playControls.pause();
       setCanvasResolution(null);
+      // Reset the image preview
+      view3d.capture((dataUrl: string) => setImage(dataUrl));
       if (closeModal) {
         setIsModalOpen(false);
       }
@@ -362,12 +378,10 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
     const setFrame = async (frame: number): Promise<void> => {
       if (recordingAxis === RecordingAxis.T) {
         await view3d.setTime(volume, frame);
-      } else if (recordingAxis === RecordingAxis.Z) {
-        // TODO: Also handle triple slice indices
-        // e.g. view3d.setTripleSliceIndex
-        view3d.setZSlice(volume, frame);
       } else {
-        const axisName = recordingAxis === RecordingAxis.Y ? "y" : "x";
+        // TODO: Also handle triple slice indices
+        // e.g. view3d.setTripleSliceIndex(...)
+        const axisName = RECORDING_AXIS_TO_AXIS[recordingAxis];
         const slice = frame / totalSteps;
         setSlice(axisName as VCAxisName, slice);
       }

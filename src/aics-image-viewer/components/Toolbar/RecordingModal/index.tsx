@@ -65,6 +65,7 @@ const VIEW_MODE_TO_AXIS = {
   [ViewMode.yz]: "x" as VCAxisName,
 };
 const RECORDING_AXIS_TO_AXIS = {
+  [RecordingAxis.T]: "t" as VCAxisName,
   [RecordingAxis.X]: "x" as VCAxisName,
   [RecordingAxis.Y]: "y" as VCAxisName,
   [RecordingAxis.Z]: "z" as VCAxisName,
@@ -237,14 +238,19 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
 
   /** Sets the slice in a [0, 1] normalized range for the given axis. */
   const setSlice = useCallback(
-    (axisName: "x" | "y" | "z", slice: number) => {
+    async (axisName: "x" | "y" | "z", slice: number) => {
       const totalSlices = volume.imageInfo.volumeSize[axisName];
       const oneSlice = 1 / totalSlices;
       const axisMin = slice;
       const axisMax = slice + oneSlice;
-      view3d.setAxisClip(volume, axisName as VCAxisName, axisMin - 0.5, axisMax - 0.5, true);
       if (axisName === "z") {
-        view3d.setZSlice(volume, Math.round(slice * totalSlices));
+        view3d.setZSlice(volume, Math.floor(slice * totalSlices));
+      } else {
+        view3d.setAxisClip(volume, axisName as VCAxisName, axisMin - 0.5, axisMax - 0.5, true);
+      }
+      //
+      while (!volume.isLoaded()) {
+        await new Promise((resolve) => setTimeout(resolve, 10));
       }
     },
     [view3d, volume]
@@ -345,8 +351,8 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
 
     if (recordingMode !== RecordingMode.SCREENSHOT) {
       // Set play axis to t for prefetching.
-      playControls.playingAxis = "t";
-      playControls?.onPlayingAxisChanged?.("t");
+      playControls.playingAxis = RECORDING_AXIS_TO_AXIS[recordingMode];
+      playControls?.onPlayingAxisChanged?.(RECORDING_AXIS_TO_AXIS[recordingMode]);
       // Set explicit scale level, since otherwise playback drops to a lower res
       useViewerState.setState({ useExactScaleLevel: true, scaleLevelIndex: targetScaleLevel });
     }
@@ -383,7 +389,7 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
         // e.g. view3d.setTripleSliceIndex(...)
         const axisName = RECORDING_AXIS_TO_AXIS[recordingAxis];
         const slice = frame / totalSteps;
-        setSlice(axisName as VCAxisName, slice);
+        await setSlice(axisName as VCAxisName, slice);
       }
       view3d.redraw(true);
       // Update cropping preview with frame

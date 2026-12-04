@@ -1,9 +1,9 @@
-import type { View3d } from "@aics/vole-core";
+import type { View3d, VolumeDims } from "@aics/vole-core";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Crop } from "react-image-crop";
 
 import { clamp } from "../../../shared/utils/math";
-import { VideoQuality } from "./types";
+import { RecordingAxis, VideoQuality } from "./types";
 
 export function getFrameCount(min: number, max: number, frameIncrement: number): number {
   return Math.max(Math.ceil(((max ?? 1) - min + 1) / frameIncrement), 1);
@@ -323,4 +323,19 @@ export function useViewportDimensions(
   }, [view3d]);
 
   return viewportDimensions;
+}
+
+const RECORDING_AXIS_TO_DIM_INDEX: Record<RecordingAxis, number> = {
+  [RecordingAxis.T]: 0,
+  [RecordingAxis.Z]: 2,
+  [RecordingAxis.Y]: 3,
+  [RecordingAxis.X]: 4,
+};
+
+export function getTotalSteps(
+  multiscaleDims: VolumeDims[] | undefined,
+  scaleLevelIndex: number,
+  recordingAxis: RecordingAxis
+): number {
+  return multiscaleDims?.[scaleLevelIndex]?.shape?.[RECORDING_AXIS_TO_DIM_INDEX[recordingAxis]] ?? 0;
 }

@@ -7,7 +7,7 @@ import { clamp } from "../../../shared/utils/math";
 import type PlayControls from "../../../shared/utils/playControls";
 import { select, useViewerState } from "../../../state/store";
 import { FlexColumnAlignCenter, FlexRowAlignCenter } from "../../shared/utils";
-import { RangeMode, RecordingMode } from "./types";
+import { RangeMode, RecordingMode, VideoQuality } from "./types";
 import {
   getApproximateVideoFilesizeMb,
   getCanvasDimensions,
@@ -50,12 +50,6 @@ type RecordingModalProps = {
   setIsOpen: (open: boolean) => void;
   setCanvasResolution(resolution: [number, number] | null): void;
 };
-
-export enum VideoBitrate {
-  HIGH = 1e8, // 100 Mbps
-  MEDIUM = 1e7, // 10 Mbps
-  LOW = 5e6, // 5 Mbps
-}
 
 const RECORDING_CARD_SETTINGS_INDENT_PX = 5;
 const RECORDING_SETTINGS_INDENT_PX = 18;
@@ -166,7 +160,7 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
 
   //// Video settings
   const [fps, setFps] = useState(12);
-  const [videoBitsPerSecond, setVideoBitsPerSecond] = useState(VideoBitrate.MEDIUM);
+  const [videoQuality, setVideoQuality] = useState(VideoQuality.MEDIUM);
 
   //////////////////////////////////////////////////////////
   //// MARK: State Handlers
@@ -303,7 +297,7 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
       recorderRef.current = new Mp4VideoRecorder(canvasOverlay.setFrame, canvasOverlay.getCanvas, {
         ...options,
         fps: fps,
-        bitrate: videoBitsPerSecond,
+        quality: videoQuality,
       });
     } else {
       // Screenshot and image sequence
@@ -350,9 +344,9 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
   //////////////////////////////////////////////////////////
 
   const videoQualityOptions = [
-    { label: "High", value: VideoBitrate.HIGH },
-    { label: "Med", value: VideoBitrate.MEDIUM },
-    { label: "Low", value: VideoBitrate.LOW },
+    { label: "High", value: VideoQuality.HIGH },
+    { label: "Med", value: VideoQuality.MEDIUM },
+    { label: "Low", value: VideoQuality.LOW },
   ];
 
   const isWebCodecsEnabled = Mp4VideoRecorder.isSupported();
@@ -360,12 +354,7 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
   const numFrames = rangeMode === RangeMode.CUSTOM ? customRangeFrames : totalFrames;
   const totalSeconds = numFrames / fps;
 
-  const approximateFilesizeMb = getApproximateVideoFilesizeMb(
-    totalSeconds,
-    videoBitsPerSecond,
-    exportDimensions,
-    numFrames
-  );
+  const approximateFilesizeMb = getApproximateVideoFilesizeMb(totalSeconds, videoQuality, exportDimensions, numFrames);
 
   // Footer for the Export modal.
   // Layout: Optional Progress meter - Export/Stop Button - Cancel Button
@@ -507,8 +496,8 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
                         disabled={isRecording}
                         options={videoQualityOptions}
                         optionType="button"
-                        value={videoBitsPerSecond}
-                        onChange={(e) => setVideoBitsPerSecond(e.target.value)}
+                        value={videoQuality}
+                        onChange={(e) => setVideoQuality(e.target.value)}
                       />
                       <p className={styles.hintText}>(~{approximateFilesizeMb})</p>
                     </FlexRowAlignCenter>

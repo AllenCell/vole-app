@@ -137,7 +137,7 @@ export default function RecordingRangeControl(props: RecordingRangeControlProps)
                   getPopupContainer={() => containerRef.current ?? document.body}
                   key={option.value}
                 >
-                  <Radio key={option.value} value={option.value} disabled={option.disabled}>
+                  <Radio key={option.value} value={option.value} disabled={option.disabled || isRecording}>
                     {option.label}
                   </Radio>
                 </Tooltip>

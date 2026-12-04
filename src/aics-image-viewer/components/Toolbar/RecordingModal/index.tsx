@@ -244,7 +244,7 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
       const axisMin = slice;
       const axisMax = slice + oneSlice;
       if (axisName === "z") {
-        view3d.setZSlice(volume, Math.floor(slice * totalSlices));
+        view3d.setZSlice(volume, Math.round(slice * totalSlices));
       } else {
         view3d.setAxisClip(volume, axisName as VCAxisName, axisMin - 0.5, axisMax - 0.5, true);
       }
@@ -379,7 +379,7 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
     setCanvasResolution(canvasDimensionsPx);
 
     const setFrame = async (frame: number): Promise<void> => {
-      if (recordingAxis === RecordingAxis.T) {
+      if (recordingMode === RecordingMode.SCREENSHOT || recordingAxis === RecordingAxis.T) {
         await view3d.setTime(volume, frame);
       } else {
         // TODO: Also handle triple slice indices

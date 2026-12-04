@@ -1,4 +1,4 @@
-import type { View3d, Volume } from "@aics/vole-core";
+import type { View3d, Volume, VolumeDims } from "@aics/vole-core";
 import { Button, Input, InputNumber, Modal, Radio, Tooltip } from "antd";
 import React, { type ReactElement, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
@@ -49,6 +49,8 @@ type RecordingModalProps = {
   open: boolean;
   setIsOpen: (open: boolean) => void;
   setCanvasResolution(resolution: [number, number] | null): void;
+  multiscaleIndex?: number;
+  multiscaleDims?: VolumeDims[];
 };
 
 const RECORDING_CARD_SETTINGS_INDENT_PX = 5;
@@ -67,13 +69,26 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
   const modalContainerRef = useRef<HTMLDivElement | null>(null);
   const exportModalRef = useRef<HTMLDivElement | null>(null);
 
-  const { open: isModalOpen, setIsOpen: _setIsModalOpen, view3d, volume, playControls, setCanvasResolution } = props;
+  const {
+    open: isModalOpen,
+    setIsOpen: _setIsModalOpen,
+    view3d,
+    volume,
+    playControls,
+    setCanvasResolution,
+    multiscaleIndex,
+    multiscaleDims,
+  } = props;
 
-  // Store the original frame on close.
+  // Restore the original frame + multiscale level on close.
   const setIsModalOpen = useCallback(
     (open: boolean): void => {
       if (!open) {
         view3d.setTime(volume, originalFrameRef.current);
+        useViewerState.setState({
+          useExactScaleLevel: prevUseExactScaleLevelRef.current,
+          scaleLevelIndex: prevScaleLevelIndexRef.current,
+        });
       }
       _setIsModalOpen(open);
     },
@@ -82,12 +97,23 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
 
   const [image, setImage] = useState<string>();
 
-  // On open, save the current frame so it can be restored on modal close.
+  // Stop viewer motion and store initial state on open
+  const currentMultiscaleRef = useRef(multiscaleIndex ?? 0);
+  currentMultiscaleRef.current = multiscaleIndex ?? 0;
   useEffect(() => {
     if (isModalOpen) {
       playControls.pause();
       setErrorText("");
+      // Save the current frame and scale level to restore on close
       originalFrameRef.current = useViewerState.getState().time;
+      prevUseExactScaleLevelRef.current = useViewerState.getState().useExactScaleLevel;
+      prevScaleLevelIndexRef.current = useViewerState.getState().scaleLevelIndex;
+      // Reset target scale level to the current scale level
+      setTargetScaleLevel(
+        useViewerState.getState().useExactScaleLevel
+          ? useViewerState.getState().scaleLevelIndex
+          : currentMultiscaleRef.current
+      );
       // Disable auto-rotation
       changeViewerSetting("autorotate", false);
       view3d.capture((dataUrl: string) => setImage(dataUrl));
@@ -101,7 +127,18 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
   const [errorText, setErrorText] = useState("");
   const [recordingMode, setRecordingMode] = useState(RecordingMode.SCREENSHOT);
 
-  //// Frame range
+  //// Dimensions, axis, and frame range
+  const useExactScaleLevel = useViewerState(select("useExactScaleLevel"));
+  const scaleLevelIndex = useViewerState(select("scaleLevelIndex"));
+  const [targetScaleLevel, setTargetScaleLevel] = useState<number>(
+    useExactScaleLevel ? scaleLevelIndex : (multiscaleIndex ?? 0)
+  );
+  // Modifying the selected targetScaleLevel or starting the recording will
+  // temporarily override the selected scale level state; these refs are used to
+  // reset it afterwards.
+  const prevUseExactScaleLevelRef = useRef(useExactScaleLevel);
+  const prevScaleLevelIndexRef = useRef(scaleLevelIndex);
+
   const totalFrames = volume.imageInfo.times;
   const [rangeMode, setRangeMode] = useState(RangeMode.ALL);
   // Uses 1-based indexing to match rest of Vol-E UI.
@@ -174,6 +211,24 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
     setCustomMax((max) => clamp(max, 0, maxFrame));
   }, [volume]);
 
+  // Synchronize selected scale level to viewer state on change
+  useEffect(() => {
+    useViewerState.setState({ useExactScaleLevel: true, scaleLevelIndex: targetScaleLevel });
+  }, [targetScaleLevel]);
+
+  // Update image after scale level changes
+  useEffect(() => {
+    view3d.capture((dataUrl) => setImage(dataUrl));
+    // TODO: The current update may result in only partial image previews, since
+    // multiscaleIndex updates as soon as any one channel may be loaded in.
+    // Refreshing after a delay is a stopgap that should be removed once volume
+    // event listeners adds support for channel loading events (vole-core v5).
+    const timeout = setTimeout(() => {
+      view3d.capture((dataUrl) => setImage(dataUrl));
+    }, 1000);
+    return () => clearTimeout(timeout);
+  }, [view3d, multiscaleIndex]);
+
   //////////////////////////////////////////////////////////
   //// MARK: Callbacks
   //////////////////////////////////////////////////////////
@@ -218,11 +273,13 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
     setErrorText("");
     setIsRecording(true);
 
-    // TODO: Set explicit scale level here, otherwise the playback will drop
-    // to a lower resolution.
-    // Set play axis to t for prefetching.
-    playControls.playingAxis = "t";
-    playControls?.onPlayingAxisChanged?.("t");
+    if (recordingMode !== RecordingMode.SCREENSHOT) {
+      // Set play axis to t for prefetching.
+      playControls.playingAxis = "t";
+      playControls?.onPlayingAxisChanged?.("t");
+      // Set explicit scale level, since otherwise playback drops to a lower res
+      useViewerState.setState({ useExactScaleLevel: true, scaleLevelIndex: targetScaleLevel });
+    }
 
     /** Min and max are both inclusive */
     let min: number, max: number;
@@ -324,7 +381,9 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
     }, 10);
   };
 
+  //////////////////////////////////////////////////////////
   //// MARK: Listeners
+  //////////////////////////////////////////////////////////
 
   // By default the toolbar captures scrolling events and translates vertical
   // scrolling into horizontal toolbar scrolling. Disable this for the recording modal so it can scroll.
@@ -451,6 +510,9 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
                 setCustomMax={setCustomMax}
                 isRecording={isRecording}
                 indentPx={RECORDING_CARD_SETTINGS_INDENT_PX}
+                multiscaleDims={multiscaleDims}
+                scaleLevelIndex={targetScaleLevel}
+                setScaleLevelIndex={setTargetScaleLevel}
               />
             )}
             <RecordingDimensionControls

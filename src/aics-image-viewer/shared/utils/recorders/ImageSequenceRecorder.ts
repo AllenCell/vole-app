@@ -17,7 +17,7 @@ export type ImageRecordingOptions = RecordingOptions & {
 export default class ImageSequenceRecorder extends CanvasRecorder<ImageRecordingOptions> {
   constructor(
     renderFrameCallback: (frame: number) => Promise<void>,
-    getCanvas: () => HTMLCanvasElement,
+    getCanvas: () => HTMLCanvasElement | OffscreenCanvas,
     options: Partial<ImageRecordingOptions>
   ) {
     super(renderFrameCallback, getCanvas, { ...DEFAULT_RECORDING_OPTIONS, ...options });
@@ -29,7 +29,13 @@ export default class ImageSequenceRecorder extends CanvasRecorder<ImageRecording
     await this.renderFrameCallback(frame);
     const canv = this.getCanvas();
 
-    const dataUrl = canv.toDataURL("image/png");
+    let dataUrl: string;
+    if (canv instanceof HTMLCanvasElement) {
+      dataUrl = canv.toDataURL("image/png");
+    } else {
+      // OffscreenCanvas
+      dataUrl = await canv.convertToBlob().then((blob) => URL.createObjectURL(blob));
+    }
 
     const frameSuffix: string = frame.toString().padStart(minDigits, "0");
     const downloadFilename = `${this.options.prefix}${frameSuffix}.png`;

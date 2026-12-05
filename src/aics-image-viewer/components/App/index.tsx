@@ -21,7 +21,7 @@ import { useConstructor } from "../../shared/utils/hooks";
 import useOpenInNewTab from "../../shared/utils/useOpenInNewTab";
 import { findFirstChannelMatch } from "../../shared/utils/viewerChannelSettings";
 import { select, useViewerState } from "../../state/store";
-import { applyTripleSliceIndices, subscribeImageToState, subscribeViewToState } from "../../state/subscribers";
+import { applyTripleSlicePositions, subscribeImageToState, subscribeViewToState } from "../../state/subscribers";
 import { ImageType, type ViewerState, ViewMode } from "../../state/types";
 import useVolume, { ImageLoadStatus } from "../useVolume";
 import type { AppProps, ControlVisibilityFlags, MultisceneUrls, UseImageEffectType } from "./types";
@@ -345,10 +345,10 @@ const App: React.FC<AppProps> = (props) => {
       view3d.onVolumeData(image, [channelIndex]);
 
       // `onVolumeData` only clamps triple-view slice indices to the newly loaded scale level, which leaves them
-      // naming a different position whenever that level is coarser. Re-derive them from the normalized `slice`.
+      // naming a different position whenever that level is coarser. Re-apply the normalized `slice`.
       const { viewMode: loadedViewMode, slice } = useViewerState.getState();
       if (loadedViewMode === ViewMode.tripleProj) {
-        applyTripleSliceIndices(view3d, image, slice);
+        applyTripleSlicePositions(view3d, slice);
       }
 
       if (image.channelNames[channelIndex] === maskChannelName) {
@@ -563,17 +563,16 @@ const App: React.FC<AppProps> = (props) => {
     [props.transform?.rotation, view3d]
   );
 
-  // `view3d` holds triple-view slice positions as voxel indices into the *currently loaded* scale level,
-  // while `slice` state is normalized. The scale level can change when entering triple-view, so voxel
-  // indices must be recomputed. Re-derive all three from the resolution-independent `slice`.
+  // `view3d` resolves triple-view slice positions against the *currently loaded* scale level and does not
+  // preserve them when that level changes (e.g. when entering triple-view), so re-apply the normalized `slice`.
   //
   // Depend on the three sizes individually: `volumeSize` is a fresh object on every access, and any one axis
   // changing on its own has to re-fire this.
   const { x: numSlicesX, y: numSlicesY, z: numSlicesZ } = numSlices;
   useImageEffect(
-    (currentImage) => {
+    () => {
       if (viewMode === ViewMode.tripleProj) {
-        applyTripleSliceIndices(view3d, currentImage, useViewerState.getState().slice);
+        applyTripleSlicePositions(view3d, useViewerState.getState().slice);
       }
     },
     [view3d, viewMode, numSlicesX, numSlicesY, numSlicesZ]

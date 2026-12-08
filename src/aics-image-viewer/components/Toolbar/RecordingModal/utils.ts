@@ -79,10 +79,8 @@ export function useViewportDimensions(
   view3d: View3d,
   onUpdateDimensions?: (dimensions: [number, number]) => void
 ): [number, number] {
-  const [viewportDimensions, setViewportDimensions] = useState<[number, number]>([
-    view3d.getCanvasDOMElement().width,
-    view3d.getCanvasDOMElement().height,
-  ]);
+  const canvasEl = view3d.getCanvasDOMElement();
+  const [viewportDimensions, setViewportDimensions] = useState<[number, number]>([canvasEl.width, canvasEl.height]);
   const onUpdateCallbackRef = useRef(onUpdateDimensions);
   onUpdateCallbackRef.current = onUpdateDimensions;
 

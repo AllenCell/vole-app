@@ -1,8 +1,9 @@
 import type { View3d } from "@aics/vole-core";
 import { LockOutlined, UnlockOutlined } from "@ant-design/icons";
 import { Button, Card, InputNumber, Space, Tooltip } from "antd";
-import React, { type ReactElement, useCallback, useEffect, useRef, useState } from "react";
+import React, { type ReactElement, useEffect, useRef, useState } from "react";
 
+import { TOOLTIP_TRIGGER } from "../../../shared/constants";
 import { FlexColumn, FlexRow, FlexRowAlignCenter, VisuallyHidden } from "../../shared/utils";
 
 import { SettingsContainer, SettingsItem } from "../../shared/SettingsContainer";
@@ -22,7 +23,6 @@ type RecordingDimensionControlsProps = {
 const enum RecordingDimensionControlsHtmlIds {
   FRAME_DIMENSION_WIDTH_INPUT_ID = "export-modal-dimensions-width-input",
   FRAME_DIMENSION_HEIGHT_INPUT_ID = "export-modal-dimensions-height",
-  FRAME_CUSTOM_RANGE_FRAME_INCREMENT_INPUT = "export-modal-frame-custom-range-frame-increment-input",
   FINAL_DIMENSIONS_TEXT = "export-modal-final-dimensions-text",
 }
 
@@ -56,15 +56,12 @@ export default function RecordingDimensionControls(props: RecordingDimensionCont
 
   //// MARK: Handlers
 
-  const onSetDimensions = useCallback(
-    (dimensions: [number, number]) => {
-      setDimensions(dimensions);
-      if (aspectRatio) {
-        setAspectRatio(dimensions[0] / dimensions[1]);
-      }
-    },
-    [aspectRatio, setDimensions]
-  );
+  const onSetDimensions = (dimensions: [number, number]): void => {
+    setDimensions(dimensions);
+    if (aspectRatio) {
+      setAspectRatio(dimensions[0] / dimensions[1]);
+    }
+  };
 
   const handleSetWidth = (width: number | null): void => {
     if (width !== null) {
@@ -173,7 +170,7 @@ export default function RecordingDimensionControls(props: RecordingDimensionCont
                 </Space.Compact>
                 <Tooltip
                   title={aspectRatio ? "Unlock aspect ratio" : "Lock aspect ratio"}
-                  trigger={["hover", "focus"]}
+                  trigger={TOOLTIP_TRIGGER}
                   getPopupContainer={() => cardRef.current || document.body}
                 >
                   <Button

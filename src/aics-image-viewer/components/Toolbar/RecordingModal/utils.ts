@@ -59,13 +59,10 @@ export const getApproximateVideoFilesizeMb = (
   }
 };
 
-export function getExportDimensions(dimensionsInput: [number, number], enforceEvenDims: boolean): [number, number] {
-  let targetViewportDims;
+export function getExportDimensions([inputX, inputY]: [number, number], enforceEvenDims: boolean): [number, number] {
   if (enforceEvenDims) {
-    targetViewportDims = dimensionsInput.map((value) => Math.round(value / 2) * 2) as [number, number];
+    return [Math.ceil(inputX / 2) * 2, Math.ceil(inputY / 2) * 2];
   } else {
-    targetViewportDims = dimensionsInput.map((value) => Math.round(value)) as [number, number];
+    return [Math.ceil(inputX), Math.ceil(inputY)];
   }
-
-  return targetViewportDims;
 }

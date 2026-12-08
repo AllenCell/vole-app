@@ -5,7 +5,6 @@ import React, { useEffect } from "react";
 import { CLIPPING_PANEL_HEIGHT_DEFAULT, CLIPPING_PANEL_HEIGHT_TALL } from "../../shared/constants";
 import type { AxisName, Styles, XYZ } from "../../shared/types";
 import type PlayControls from "../../shared/utils/playControls";
-import { getPixelRatio } from "../../shared/utils/window";
 import { select, useViewerState } from "../../state/store";
 import { ViewMode } from "../../state/types";
 
@@ -105,7 +104,7 @@ const ViewerWrapper: React.FC<ViewerWrapperProps> = (props) => {
   }
 
   useEffect(() => {
-    const pixelRatio = getPixelRatio();
+    const pixelRatio = window.devicePixelRatio || 1;
     if (props.canvasResolution) {
       const width = props.canvasResolution[0] / pixelRatio;
       const height = props.canvasResolution[1] / pixelRatio;

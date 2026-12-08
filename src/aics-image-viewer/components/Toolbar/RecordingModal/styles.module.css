@@ -108,7 +108,6 @@
   margin-top: 57px;
   width: var(--image-width);
   height: var(--image-height);
-  /* background-color: black; */
   background-color: var(--color-controlpanel-bg);
   align-content: center;
   border: 1px solid var(--color-layout-dividers);

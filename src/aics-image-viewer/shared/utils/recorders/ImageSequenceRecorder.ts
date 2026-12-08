@@ -35,7 +35,8 @@ export default class ImageSequenceRecorder extends CanvasRecorder<ImageRecording
     } else {
       // OffscreenCanvas
       try {
-        dataUrl = await canv.convertToBlob().then((blob) => URL.createObjectURL(blob));
+        const blob = await canv.convertToBlob();
+        dataUrl = URL.createObjectURL(blob);
       } catch (error) {
         console.error(error);
         throw new Error(

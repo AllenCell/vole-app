@@ -226,7 +226,7 @@ export default class CanvasRecorder<Options extends RecordingOptions> {
   /**
    * Whether this recorder is supported by the current client browser.
    */
-  public isSupported(): boolean {
+  public static isSupported(): boolean {
     return true;
   }
 

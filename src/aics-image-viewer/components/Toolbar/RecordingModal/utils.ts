@@ -58,3 +58,11 @@ export const getApproximateVideoFilesizeMb = (
     return Math.max(1, Math.round(sizeInMb * 10)) / 10 + " MB";
   }
 };
+
+export function getExportDimensions([inputX, inputY]: [number, number], enforceEvenDims: boolean): [number, number] {
+  if (enforceEvenDims) {
+    return [Math.ceil(inputX / 2) * 2, Math.ceil(inputY / 2) * 2];
+  } else {
+    return [Math.ceil(inputX), Math.ceil(inputY)];
+  }
+}

@@ -1,6 +1,6 @@
 import type { View3d, Volume } from "@aics/vole-core";
 import { LoadingOutlined } from "@ant-design/icons";
-import React from "react";
+import React, { useEffect } from "react";
 
 import { CLIPPING_PANEL_HEIGHT_DEFAULT, CLIPPING_PANEL_HEIGHT_TALL } from "../../shared/constants";
 import type { AxisName, Styles, XYZ } from "../../shared/types";
@@ -18,6 +18,7 @@ type ViewerWrapperProps = {
   view3d: View3d;
   loadingImage: boolean;
   appHeight: string;
+  canvasResolution: [number, number] | null;
   image: Volume | null;
   numSlices: XYZ<number>;
   numSlicesLoaded: XYZ<number>;
@@ -35,7 +36,7 @@ type ViewerWrapperProps = {
 };
 
 const ViewerWrapper: React.FC<ViewerWrapperProps> = (props) => {
-  const view3dviewerRef = React.createRef<HTMLDivElement>();
+  const view3dviewerRef = React.useRef<HTMLDivElement>(null);
 
   React.useEffect(() => {
     view3dviewerRef.current!.appendChild(props.view3d.getDOMElement());
@@ -101,6 +102,17 @@ const ViewerWrapper: React.FC<ViewerWrapperProps> = (props) => {
       children: <RotationSliders view3d={props.view3d} disable={viewMode !== ViewMode.threeD} />,
     });
   }
+
+  useEffect(() => {
+    const pixelRatio = window.devicePixelRatio || 1;
+    if (props.canvasResolution) {
+      const width = props.canvasResolution[0] / pixelRatio;
+      const height = props.canvasResolution[1] / pixelRatio;
+      props.view3d.resize(null, width, height);
+    } else {
+      props.view3d.resize(null);
+    }
+  }, [props.canvasResolution, props.view3d]);
 
   return (
     <div className="cell-canvas" style={{ ...STYLES.viewer, height: appHeight }}>

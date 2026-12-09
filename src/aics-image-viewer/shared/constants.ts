@@ -1,4 +1,5 @@
 import { type CameraState, type Channel, PrefetchDirection } from "@aics/vole-core";
+import type { TooltipProps } from "antd";
 
 import { type ChannelState, ImageType, RenderMode, type ViewerState, ViewMode } from "../state/types";
 import type { AxisName } from "./types";
@@ -51,6 +52,7 @@ export const // Control panel will automatically close if viewport is less than 
   ALPHA_MASK_SLIDER_DEFAULT = 0,
   BRIGHTNESS_SLIDER_LEVEL_DEFAULT = 70,
   DENSITY_SLIDER_LEVEL_DEFAULT = 50,
+  TARGET_FRAMERATE_DEFAULT = 8,
   LEVELS_SLIDER_DEFAULT: ColorArray = [35.0, 140.0, 255.0],
   INTERPOLATION_ENABLED_DEFAULT = true,
   OTHER_CHANNEL_KEY = "Other",
@@ -207,6 +209,7 @@ export const getDefaultViewerState = (): ViewerState => ({
   maskAlpha: ALPHA_MASK_SLIDER_DEFAULT,
   brightness: BRIGHTNESS_SLIDER_LEVEL_DEFAULT,
   density: DENSITY_SLIDER_LEVEL_DEFAULT,
+  targetFramerate: TARGET_FRAMERATE_DEFAULT,
   levels: LEVELS_SLIDER_DEFAULT,
   interpolationEnabled: INTERPOLATION_ENABLED_DEFAULT,
   region: { x: [0, 1], y: [0, 1], z: [0, 1] },
@@ -259,3 +262,5 @@ export const getDefaultChannelState = (index: number = 0): ChannelState => {
     keepIntensityRange: false,
   };
 };
+
+export const TOOLTIP_TRIGGER: TooltipProps["trigger"] = ["hover", "focus"];

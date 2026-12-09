@@ -5,7 +5,7 @@ import React, { type ReactElement } from "react";
 import { type ErrorResponse, Link, useRouteError } from "react-router-dom";
 import styled from "styled-components";
 
-import { FlexColumnAlignCenter } from "./LandingPage/utils";
+import { FlexColumnAlignCenter } from "../../src/aics-image-viewer/components/shared/utils";
 
 import Header from "./Header";
 
@@ -52,7 +52,7 @@ export default function ErrorPage(props: ErrorPageProps): ReactElement {
           <p>
             If the issue persists after a refresh,{" "}
             <Link
-              to="https://github.com/allen-cell-animated/vole-app/issues/new?template=bug_report.md"
+              to="https://github.com/AllenCell/vole-app/issues/new?template=bug_report.md"
               rel="noopener noreferrer"
               target="_blank"
             >

@@ -19,6 +19,7 @@ const palette = {
   veryDarkPurple: "#5f369f",
   veryLtPurple: "#e7e4f2",
   brightRed: "#dc4446",
+  ltRed: "#ff6669",
   brightYellow: "#e39b0d",
   darkGreen: "#294c2f",
   brightGreen: "#0ccf4d",
@@ -45,7 +46,9 @@ const theme = {
       header: palette.ltGrey,
       section: palette.white,
       body: palette.ltGrey,
+      hint: palette.medLtGreyAlt,
       error: palette.brightRed,
+      success: palette.brightGreen,
       selectionBg: palette.medPurple,
       selectionText: palette.white,
     },
@@ -87,6 +90,10 @@ const theme = {
         disabledOutline: palette.medGrey,
         disabledText: palette.medGrey,
       },
+      error: {
+        hoverBg: palette.ltRed,
+        text: palette.ltRed,
+      },
     },
     checkbox: {
       bg: palette.medGrey,
@@ -115,6 +122,11 @@ const theme = {
     statusFlag: {
       border: palette.medGrey,
       text: palette.ltGrey,
+    },
+    progress: {
+      default: palette.medPurple,
+      success: palette.brightGreen,
+      error: palette.brightRed,
     },
     layout: {
       dividers: palette.medGrey,
@@ -154,6 +166,9 @@ const theme = {
     // Include web + local font files
     family:
       "'Open Sans', 'Open Sans Local', Arial, sans-serif, apple-system, BlinkMacSystemFont, 'Segoe UI','PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol'",
+    size: {
+      body: "14px",
+    },
   },
 };
 
@@ -175,6 +190,7 @@ const CssProvider = styled.div<{ $theme: AppTheme }>`
       --color-text-section: ${$theme.colors.text.section};
       --color-text-body: ${$theme.colors.text.body};
       --color-text-error: ${$theme.colors.text.error};
+      --color-text-hint: ${$theme.colors.text.hint};
 
       --color-text-selection-bg: ${$theme.colors.text.selectionBg};
       --color-text-selection-text: ${$theme.colors.text.selectionText};
@@ -211,6 +227,9 @@ const CssProvider = styled.div<{ $theme: AppTheme }>`
       --color-button-icon-active-bg: ${$theme.colors.button.tertiary.activeBg};
       --color-button-icon-active-outline: ${$theme.colors.button.tertiary.activeOutline};
 
+      --color-button-error-text: ${$theme.colors.button.error.text};
+      --color-button-error-hover-bg: ${$theme.colors.button.error.hoverBg};
+
       --color-toolbar-button-bg: ${$theme.colors.toolbar.buttonBg};
 
       --color-controlpanel-bg: ${$theme.colors.controlPanel.bg};
@@ -235,6 +254,10 @@ const CssProvider = styled.div<{ $theme: AppTheme }>`
       --color-alert-info-text: ${$theme.colors.alert.info.text};
       --color-alert-info-bg: ${$theme.colors.alert.info.bg};
 
+      --color-progress-default: ${$theme.colors.progress.default};
+      --color-progress-success: ${$theme.colors.progress.success};
+      --color-progress-error: ${$theme.colors.progress.error};
+
       --color-layout-dividers: ${$theme.colors.layout.dividers};
 
       --color-modal-border: ${$theme.colors.modal.border};
@@ -245,6 +268,7 @@ const CssProvider = styled.div<{ $theme: AppTheme }>`
       --color-checkbox-bg: ${$theme.colors.checkbox.bg};
 
       --font-family: ${$theme.fonts.family};
+      --font-size-body: ${$theme.fonts.size.body};
     `;
   }}
 
@@ -278,7 +302,7 @@ const CssProvider = styled.div<{ $theme: AppTheme }>`
 
   p {
     color: var(--color-text-body);
-    font-size: 14px;
+    font-size: var(--font-size-body);
     font-weight: 400;
   }
 
@@ -339,7 +363,7 @@ const CssProvider = styled.div<{ $theme: AppTheme }>`
    * Tertiary style buttons. Grey outline by default, turns to light
    * purple outline on hover.
    */
-  .ant-btn-default:not(.ant-btn-icon-only) {
+  .ant-btn-default:not(.ant-btn-icon-only):not(.ant-btn-dangerous) {
     background-color: var(--color-button-tertiary-bg);
     color: var(--color-button-tertiary-text);
     border-color: var(--color-button-tertiary-outline);
@@ -350,6 +374,20 @@ const CssProvider = styled.div<{ $theme: AppTheme }>`
       border-color: var(--color-button-tertiary-hover-outline);
       color: var(--color-button-tertiary-hover-text);
     }
+  }
+
+  .ant-btn-default.ant-btn-dangerous {
+    box-shadow: none;
+
+    /* Lighten danger button text color for accessibility */
+    &:not(:hover) {
+      color: var(--color-button-error-text);
+    }
+  }
+
+  .ant-btn-primary.ant-btn-dangerous:hover {
+    background-color: var(--color-button-error-hover-bg);
+    border: 1px solid var(--color-button-error-hover-bg);
   }
 
   // Overrides for checkbox styling
@@ -427,6 +465,11 @@ const CssProvider = styled.div<{ $theme: AppTheme }>`
 
     &.ant-radio-button-wrapper-checked {
       color: var(--color-button-icon-active-text);
+    }
+
+    &:not(:disabled):active {
+      // Use same border color as buttons on click
+      border-color: var(--color-button-primary-active-outline);
     }
 
     &:hover,

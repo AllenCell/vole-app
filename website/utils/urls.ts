@@ -1,13 +1,31 @@
 import type { MultisceneUrls } from "../../src/aics-image-viewer/components/App/types";
 
+const ALLEN_PROGRAMS_PATH = "/allen/programs/allencell/data/proj0";
+
 export function isValidUrl(url: string): boolean {
   return (
     url.startsWith("http://") ||
     url.startsWith("https://") ||
-    url.startsWith("/allen/aics/") ||
+    url.startsWith("/allen/aics") ||
+    url.startsWith(ALLEN_PROGRAMS_PATH) ||
     url.startsWith("s3://") ||
     url.startsWith("gs://")
   );
+}
+
+/**
+ * Normalizes a file path to use only single forward slashes. Replaces
+ * backwards slashes with forward slashes, and removes double slashes.
+ */
+export function normalizeFilePathSlashes(input: string): string {
+  // Replace all backslashes with forward slashes
+  input = input.replaceAll("\\", "/");
+  // If the string still starts with double slashes, remove the first.
+  // (Usually `\\` for Windows paths)
+  if (input.startsWith("//")) {
+    input = input.slice(1);
+  }
+  return input;
 }
 
 function isURIComponentEncoded(uriComponent: string): boolean {

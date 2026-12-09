@@ -5,11 +5,11 @@ import React, { type ReactElement, useMemo, useRef, useState } from "react";
 import styled from "styled-components";
 
 import { snapshotToViewerChannelSettings, snapshotToViewerState, viewerMessageToParams } from "../../../src";
+import { FlexRow } from "../../../src/aics-image-viewer/components/shared/utils";
 import { isSessionSnapshot } from "../../../src/aics-image-viewer/shared/utils/parseSnapshot";
 import type { AppDataProps } from "../../types";
 import { type RecentDataUrl, useRecentDataUrls } from "../../utils/react_utils";
-import { isValidUrl } from "../../utils/urls";
-import { FlexRow } from "../LandingPage/utils";
+import { isValidUrl, normalizeFilePathSlashes } from "../../utils/urls";
 
 import MiddleTruncatedText from "../MiddleTruncatedText";
 
@@ -52,7 +52,7 @@ export default function LoadModal({ onLoad }: LoadModalProps): ReactElement {
     // TODO: Handle multiple URLs?
 
     // Note: S3 URIs, GCS URIs, and Vast file paths are handled by vole-core.
-    const trimmedUrlInput = urlInput.trim();
+    const trimmedUrlInput = normalizeFilePathSlashes(urlInput.trim());
     if (!isValidUrl(trimmedUrlInput)) {
       setErrorText("Please enter a valid URL, starting with https://, s3://, or gs://.");
       return;
@@ -169,7 +169,7 @@ export default function LoadModal({ onLoad }: LoadModalProps): ReactElement {
             value={urlInput}
             onChange={(value) => setUrlInput(value)}
             onSelect={setUrlInput}
-            style={{ width: "100%" }}
+            style={{ width: "calc(100% - 68px)" }}
             allowClear={true}
             options={autoCompleteOptions}
             getPopupContainer={getAutoCompletePopupContainer}

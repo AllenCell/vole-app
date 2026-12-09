@@ -30,7 +30,7 @@ export default class Mp4VideoRecorder extends CanvasRecorder<VideoRecordingOptio
 
   constructor(
     renderFrame: (frame: number) => Promise<void>,
-    getCanvas: () => HTMLCanvasElement,
+    getCanvas: () => HTMLCanvasElement | OffscreenCanvas,
     options: Partial<VideoRecordingOptions>
   ) {
     super(renderFrame, getCanvas, { ...DEFAULT_OPTIONS, ...options });

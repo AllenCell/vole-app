@@ -238,11 +238,11 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
 
   /** Sets the slice in a [0, 1] normalized range for the given axis. */
   const setSlice = useCallback(
-    async (axisName: "x" | "y" | "z", slice: number) => {
+    async (axisName: "x" | "y" | "z", slice: number, useZRounding: boolean = true) => {
       const totalSlices = volume.imageInfo.volumeSize[axisName];
 
       if (axisName === "z") {
-        view3d.setZSlice(volume, Math.round(slice * totalSlices));
+        view3d.setZSlice(volume, useZRounding ? Math.round(slice * totalSlices) : Math.floor(slice * totalSlices));
       } else {
         const oneSlice = 1 / totalSlices;
         const axisMin = slice;
@@ -262,7 +262,8 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
       return;
     }
     const axisName = VIEW_MODE_TO_AXIS[viewMode];
-    setSlice(axisName, originalSliceRef.current[axisName]);
+    // Floor to match subscriber logic
+    setSlice(axisName, originalSliceRef.current[axisName], false);
   }, [viewMode, setSlice]);
 
   // Restore the original frame + multiscale level on close.

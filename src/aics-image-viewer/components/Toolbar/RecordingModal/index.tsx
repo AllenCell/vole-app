@@ -213,8 +213,11 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
 
   // Synchronize selected scale level to viewer state on change
   useEffect(() => {
+    if (!isModalOpen) {
+      return;
+    }
     useViewerState.setState({ useExactScaleLevel: true, scaleLevelIndex: targetScaleLevel });
-  }, [targetScaleLevel]);
+  }, [isModalOpen, targetScaleLevel]);
 
   // Update image after scale level changes
   useEffect(() => {

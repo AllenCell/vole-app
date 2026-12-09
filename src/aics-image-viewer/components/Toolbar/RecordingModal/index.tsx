@@ -64,7 +64,7 @@ const VIEW_MODE_TO_AXIS = {
   [ViewMode.xz]: "y" as VCAxisName,
   [ViewMode.yz]: "x" as VCAxisName,
 };
-const RECORDING_AXIS_TO_AXIS = {
+const RECORDING_AXIS_TO_AXIS: Record<RecordingAxis, VCAxisName> = {
   [RecordingAxis.T]: "t" as VCAxisName,
   [RecordingAxis.X]: "x" as VCAxisName,
   [RecordingAxis.Y]: "y" as VCAxisName,
@@ -240,15 +240,16 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
   const setSlice = useCallback(
     async (axisName: "x" | "y" | "z", slice: number) => {
       const totalSlices = volume.imageInfo.volumeSize[axisName];
-      const oneSlice = 1 / totalSlices;
-      const axisMin = slice;
-      const axisMax = slice + oneSlice;
+
       if (axisName === "z") {
         view3d.setZSlice(volume, Math.round(slice * totalSlices));
       } else {
+        const oneSlice = 1 / totalSlices;
+        const axisMin = slice;
+        const axisMax = slice + oneSlice;
         view3d.setAxisClip(volume, axisName as VCAxisName, axisMin - 0.5, axisMax - 0.5, true);
       }
-      //
+      // TODO: Remove once `view3d.setZSlice` returns a promise in vole-core v5.
       while (!volume.isLoaded()) {
         await new Promise((resolve) => setTimeout(resolve, 10));
       }
@@ -350,9 +351,9 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
     setIsRecording(true);
 
     if (recordingMode !== RecordingMode.SCREENSHOT) {
-      // Set play axis to t for prefetching.
-      playControls.playingAxis = RECORDING_AXIS_TO_AXIS[recordingMode];
-      playControls?.onPlayingAxisChanged?.(RECORDING_AXIS_TO_AXIS[recordingMode]);
+      // Set play axis for prefetching.
+      playControls.playingAxis = RECORDING_AXIS_TO_AXIS[recordingAxis];
+      playControls?.onPlayingAxisChanged?.(RECORDING_AXIS_TO_AXIS[recordingAxis]);
       // Set explicit scale level, since otherwise playback drops to a lower res
       useViewerState.setState({ useExactScaleLevel: true, scaleLevelIndex: targetScaleLevel });
     }

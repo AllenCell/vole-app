@@ -14,3 +14,11 @@ export const enum VideoQuality {
   MEDIUM = "medium",
   LOW = "low",
 }
+
+export const enum RecordingAxis {
+  T,
+  X,
+  Y,
+  Z,
+  // TODO: Turntable rotation
+}

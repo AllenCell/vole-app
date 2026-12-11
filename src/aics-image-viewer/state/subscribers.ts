@@ -236,7 +236,7 @@ export const subscribeImageToState = (store: typeof useViewerState, view3d: View
 
   // Update state when the user drags crosshairs in triple-slice mode.
   // vole-core only fires this callback during triple-slice rendering so it is safe to register unconditionally.
-  view3d.setTripleSliceCallback(({ x, y, z }) => {
+  view3d.setTripleSliceCallback(([x, y, z]) => {
     store.getState().changeViewerSetting("slice", { x, y, z });
   });
 

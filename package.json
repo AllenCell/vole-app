@@ -11,7 +11,6 @@
   },
   "scripts": {
     "start": "vite dev",
-    "gh-build-nightly": "vite build --base=/vole-app/",
     "s3-build": "vite build",
     "release-build": "vite build",
     "dev": "vite dev",

@@ -37,7 +37,7 @@ jobs:
             ${{ runner.os }}-node-
 
       - run: npm ci
-      - run: npm run gh-build-nightly
+      - run: npm run -w packages/website gh-build-nightly
       - name: Prepare tag
         id: prepare_tag
         if: startsWith(github.ref, 'refs/tags/')
@@ -48,7 +48,7 @@ jobs:
       - name: Deploy
         uses: JamesIves/github-pages-deploy-action@881db5376404c5c8d621010bcbec0310b58d5e29
         with:
-          folder: ./imageviewer
+          folder: ./packages/website/imageviewer
           # Leave existing PR preview deployments in place
           clean-exclude: pr-preview/
           commit-message: "Deployment to gh-pages to test new viewer ${{ steps.prepare_tag.outputs.tag_name }}"

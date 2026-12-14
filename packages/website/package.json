@@ -18,7 +18,8 @@
     "start": "vite dev",
     "typeCheck": "tsc -b --noEmit",
     "generateTypes": "tsc -b",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "gh-build-nightly": "vite build --base=/vole-app/"
   },
   "dependencies": {
     "@aics/vole-app": "^3.8.0",

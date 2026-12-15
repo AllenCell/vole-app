@@ -18,6 +18,7 @@ import {
   getExportDimensions,
   getFrameCount,
   getTotalSteps,
+  getVolumeTimestamp,
   useCrop,
   useViewportDimensions,
 } from "./utils";
@@ -415,8 +416,7 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
           getText: (_frame: number) => {
             // Reads the formatted timestamp from the viewer DOM.
             // TODO: Have vole-core expose this programmatically?
-            const timestamp = view3d.getDOMElement().children[2] as HTMLDivElement;
-            return timestamp.innerText;
+            return getVolumeTimestamp(volume);
           },
         },
       },

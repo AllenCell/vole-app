@@ -1,8 +1,9 @@
-import type { View3d, VolumeDims } from "@aics/vole-core";
+import type { View3d, Volume, VolumeDims } from "@aics/vole-core";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Crop } from "react-image-crop";
 
 import { clamp } from "../../../shared/utils/math";
+import { getTimestamp } from "../../../shared/utils/timestampFormat";
 import { RecordingAxis, VideoQuality } from "./types";
 
 export function getFrameCount(min: number, max: number, frameIncrement: number): number {
@@ -333,4 +334,10 @@ export function getTotalSteps(
   recordingAxis: RecordingAxis
 ): number {
   return multiscaleDims?.[scaleLevelIndex]?.shape?.[RECORDING_AXIS_TO_DIM_INDEX[recordingAxis]] ?? 0;
+}
+
+export function getVolumeTimestamp(volume: Volume): string {
+  const { times, timeScale, timeUnit } = volume.imageInfo;
+  const currentTime = volume.loadSpec.time;
+  return getTimestamp(currentTime, times, timeScale, timeUnit);
 }

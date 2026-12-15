@@ -410,8 +410,10 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
         offsetPx: canvasOffsetPx,
         dimensionsPx: exportDimensions,
       },
-      footer: {
+      overlay: {
         timestamp: {
+          fontSizePx: 16,
+          marginPx: 8,
           visible: true,
           getText: (_frame: number) => {
             // Reads the formatted timestamp from the viewer DOM.

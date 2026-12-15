@@ -248,11 +248,11 @@ export function getTimestamp(timeIndex: number, totalIndices: number, timeScale:
   // Toggle each unit based on the total time and the provided timeUnit.
   // Exploit an enum property where TimeUnit.Milliseconds < TimeUnit.Second < TimeUnit.Minute ... etc.
   const options = {
-    useMs: timeUnit == TimeUnit.MILLISECOND,
-    useSec: timeUnit == TimeUnit.SECOND || (timeUnit <= TimeUnit.SECOND && totalMs >= SECONDS_IN_MS),
-    useMin: timeUnit == TimeUnit.MINUTE || (timeUnit <= TimeUnit.MINUTE && totalMs >= MINUTES_IN_MS),
-    useHours: timeUnit == TimeUnit.HOUR || (timeUnit <= TimeUnit.HOUR && totalMs >= HOURS_IN_MS),
-    useDays: timeUnit == TimeUnit.DAY || (timeUnit <= TimeUnit.DAY && totalMs >= DAYS_IN_MS),
+    useMs: timeUnit === TimeUnit.MILLISECOND,
+    useSec: timeUnit === TimeUnit.SECOND || (timeUnit <= TimeUnit.SECOND && totalMs >= SECONDS_IN_MS),
+    useMin: timeUnit === TimeUnit.MINUTE || (timeUnit <= TimeUnit.MINUTE && totalMs >= MINUTES_IN_MS),
+    useHours: timeUnit === TimeUnit.HOUR || (timeUnit <= TimeUnit.HOUR && totalMs >= HOURS_IN_MS),
+    useDays: timeUnit === TimeUnit.DAY || (timeUnit <= TimeUnit.DAY && totalMs >= DAYS_IN_MS),
   };
 
   const { timestamp, units } = formatTimestamp(timeMs, options);

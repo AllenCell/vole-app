@@ -1,2 +1,0 @@
-export const FOOTER_FONT_SIZE_PX = 16;
-export const FOOTER_HEIGHT_PX = FOOTER_FONT_SIZE_PX + 24;

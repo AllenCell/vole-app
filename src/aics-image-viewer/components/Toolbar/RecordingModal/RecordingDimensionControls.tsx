@@ -6,7 +6,6 @@ import type { Crop } from "react-image-crop";
 
 import { TOOLTIP_TRIGGER } from "../../../shared/constants";
 import { FlexColumn, FlexRow, FlexRowAlignCenter, VisuallyHidden } from "../../shared/utils";
-import { FOOTER_HEIGHT_PX } from "./constants";
 import { useViewportDimensions } from "./utils";
 
 import { SettingsContainer, SettingsItem } from "../../shared/SettingsContainer";
@@ -64,11 +63,8 @@ export default function RecordingDimensionControls(props: RecordingDimensionCont
 
   const finalFileDimensions = useMemo(() => {
     const dimensions = [...exportDimensions];
-    if (showTimestamp) {
-      dimensions[1] += FOOTER_HEIGHT_PX;
-    }
     return dimensions;
-  }, [exportDimensions, showTimestamp]);
+  }, [exportDimensions]);
 
   //// MARK: Listeners
 

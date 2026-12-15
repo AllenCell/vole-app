@@ -1,5 +1,3 @@
-import { FOOTER_FONT_SIZE_PX, FOOTER_HEIGHT_PX } from "./constants";
-
 export type CanvasOverlayOptions = {
   source: {
     setFrame: (frame: number) => Promise<void>;
@@ -12,10 +10,12 @@ export type CanvasOverlayOptions = {
      */
     offsetPx: [number, number];
   };
-  footer: {
+  overlay: {
     timestamp: {
       visible: boolean;
       getText: (frame: number) => string;
+      fontSizePx: number;
+      marginPx: number;
     };
   };
 };
@@ -28,20 +28,14 @@ export default class CanvasOverlayRenderer {
   private offscreenCanvas: OffscreenCanvas;
 
   constructor(private options: CanvasOverlayOptions) {
-    // TODO: When footer is enabled, resize the offscreen canvas to account for
-    // it (e.g. add height).
-    const footerHeight = options.footer.timestamp.visible ? FOOTER_HEIGHT_PX : 0;
-    this.offscreenCanvas = new OffscreenCanvas(
-      options.source.dimensionsPx[0],
-      options.source.dimensionsPx[1] + footerHeight
-    );
+    this.offscreenCanvas = new OffscreenCanvas(options.source.dimensionsPx[0], options.source.dimensionsPx[1]);
 
     this.setFrame = this.setFrame.bind(this);
     this.getCanvas = this.getCanvas.bind(this);
   }
 
   private drawFooter(frame: number): void {
-    if (!this.options.footer.timestamp.visible) {
+    if (!this.options.overlay.timestamp.visible) {
       return;
     }
     const ctx = this.offscreenCanvas.getContext("2d");
@@ -49,18 +43,18 @@ export default class CanvasOverlayRenderer {
       return;
     }
 
-    const text = this.options.footer.timestamp.getText(frame);
+    const text = this.options.overlay.timestamp.getText(frame);
     ctx.save();
-    // Draw footer bar
-    ctx.fillStyle = "black";
-    ctx.fillRect(0, this.offscreenCanvas.height - FOOTER_HEIGHT_PX, this.offscreenCanvas.width, FOOTER_HEIGHT_PX);
-
     // Draw timestamp text
-    ctx.font = `${FOOTER_FONT_SIZE_PX}px sans-serif`;
+    ctx.font = `${this.options.overlay.timestamp.fontSizePx}px sans-serif`;
     ctx.textAlign = "right";
-    ctx.textBaseline = "bottom";
+    ctx.textBaseline = "top";
     ctx.fillStyle = "white";
-    ctx.fillText(text, this.offscreenCanvas.width - 16, this.offscreenCanvas.height - 10);
+    ctx.fillText(
+      text,
+      this.offscreenCanvas.width - this.options.overlay.timestamp.marginPx,
+      this.options.overlay.timestamp.marginPx
+    );
     ctx.restore();
   }
 

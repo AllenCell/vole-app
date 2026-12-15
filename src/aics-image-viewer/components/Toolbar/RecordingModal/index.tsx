@@ -84,11 +84,11 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
   const setIsModalOpen = useCallback(
     (open: boolean): void => {
       if (!open) {
-        view3d.setTime(volume, originalFrameRef.current);
         useViewerState.setState({
           useExactScaleLevel: prevUseExactScaleLevelRef.current,
           scaleLevelIndex: prevScaleLevelIndexRef.current,
         });
+        view3d.setTime(volume, originalFrameRef.current);
       }
       _setIsModalOpen(open);
     },
@@ -127,7 +127,7 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
   const [errorText, setErrorText] = useState("");
   const [recordingMode, setRecordingMode] = useState(RecordingMode.SCREENSHOT);
 
-  //// Dimensions, axis, and frame range
+  //// Multiscale level
   const useExactScaleLevel = useViewerState(select("useExactScaleLevel"));
   const scaleLevelIndex = useViewerState(select("scaleLevelIndex"));
   const [targetScaleLevel, setTargetScaleLevel] = useState<number>(
@@ -139,6 +139,7 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
   const prevUseExactScaleLevelRef = useRef(useExactScaleLevel);
   const prevScaleLevelIndexRef = useRef(scaleLevelIndex);
 
+  //// Frame range
   const totalFrames = volume.imageInfo.times;
   const [rangeMode, setRangeMode] = useState(RangeMode.ALL);
   // Uses 1-based indexing to match rest of Vol-E UI.
@@ -146,7 +147,7 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
   const [customMax, setCustomMax] = useState(totalFrames);
   const [frameIncrement, setFrameIncrement] = useState(1);
 
-  // Dimensions and cropping
+  //// Dimensions and cropping
   const viewportDimensions = useViewportDimensions(view3d, async () => {
     view3d.capture((dataUrl: string) => setImage(dataUrl));
   });

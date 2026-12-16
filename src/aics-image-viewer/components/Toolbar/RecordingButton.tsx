@@ -1,18 +1,14 @@
-import type { View3d, Volume } from "@aics/vole-core";
-import { VideoCameraOutlined } from "@ant-design/icons";
+import type { Volume } from "@aics/vole-core";
 import { Button, Tooltip } from "antd";
 import React, { type ReactElement, useState } from "react";
 
 import { TOOLTIP_TRIGGER } from "../../shared/constants";
-import type PlayControls from "../../shared/utils/playControls";
 
+import ViewerIcon from "../shared/ViewerIcon";
 import RecordingModal from "./RecordingModal";
 
-type RecordingButtonProps = {
-  view3d: View3d;
+type RecordingButtonProps = Omit<React.ComponentProps<typeof RecordingModal>, "open" | "setIsOpen" | "volume"> & {
   volume: Volume | null;
-  playControls: PlayControls;
-  setCanvasResolution: (resolution: [number, number] | null) => void;
 };
 
 export default function RecordingButton(props: RecordingButtonProps): ReactElement {
@@ -26,19 +22,12 @@ export default function RecordingButton(props: RecordingButtonProps): ReactEleme
           onClick={() => setIsModalOpen(true)}
           disabled={!props.volume}
         >
-          <VideoCameraOutlined />
+          <ViewerIcon type="camera" />
         </Button>
       </Tooltip>
 
       {props.volume && (
-        <RecordingModal
-          open={isModalOpen}
-          setIsOpen={setIsModalOpen}
-          view3d={props.view3d}
-          volume={props.volume}
-          playControls={props.playControls}
-          setCanvasResolution={props.setCanvasResolution}
-        />
+        <RecordingModal {...props} open={isModalOpen} setIsOpen={setIsModalOpen} volume={props.volume} />
       )}
     </div>
   );

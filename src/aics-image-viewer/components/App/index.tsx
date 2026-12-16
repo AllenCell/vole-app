@@ -334,12 +334,7 @@ const App: React.FC<AppProps> = (props) => {
       // save the channel's new range for remapping next time
       channelRangesRef.current[channelIndex] = [thisChannel.rawMin, thisChannel.rawMax];
 
-      // Note: updateLuts and updateActiveChannels are not called here because the
-      // channelVersion bump (via onChannelDataLoaded) will trigger ChannelUpdater
-      // effects that apply LUT/color settings and call updateLuts with the final state.
-      view3d.onVolumeData(image, channelIndex);
-
-      // `onVolumeData` only clamps triple-view slice indices to the newly loaded scale level, which leaves them
+      // The core load listener only clamps triple-view slice indices to the newly loaded scale level, which leaves them
       // naming a different position whenever that level is coarser. Re-apply the normalized `slice`.
       const { viewMode: loadedViewMode, slice } = useViewerState.getState();
       if (loadedViewMode === ViewMode.tripleProj) {

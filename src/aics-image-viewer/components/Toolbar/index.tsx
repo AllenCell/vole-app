@@ -1,4 +1,4 @@
-import type { ScaleLevelDims, View3d, Volume } from "@aics/vole-core";
+import type { View3d, Volume, VolumeDims } from "@aics/vole-core";
 import { Button, Radio, Select, Tooltip } from "antd";
 import { debounce } from "lodash";
 import React, { useEffect } from "react";
@@ -20,7 +20,7 @@ type ToolbarProps = {
   hasCellId: boolean;
   hasParentImage: boolean;
   canPathTrace: boolean;
-  multiscaleDims?: ScaleLevelDims[];
+  multiscaleDims?: VolumeDims[];
   multiscaleIndex?: number;
   view3d: View3d;
   volume: Volume | null;

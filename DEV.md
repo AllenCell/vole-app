@@ -10,6 +10,10 @@ npm install
 npm run start
 ```
 
+This branch uses vole-core's `v5` Git branch. Installing dependencies requires
+Git and runs vole-core's build scripts; do not install with `--ignore-scripts`.
+The lockfile pins the resolved commit.
+
 ### Configuration
 
 Vol-E reads environment configuration from the `.env` file, or

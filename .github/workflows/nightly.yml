@@ -37,7 +37,7 @@ jobs:
             ${{ runner.os }}-node-
 
       - run: npm ci
-      - run: npm run -w packages/website gh-build-nightly
+      - run: npm -w packages/website run gh-build-nightly
       - name: Prepare tag
         id: prepare_tag
         if: startsWith(github.ref, 'refs/tags/')

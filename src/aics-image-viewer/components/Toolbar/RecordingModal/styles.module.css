@@ -75,6 +75,27 @@
   }
 }
 
+.scaleLevelSelect {
+  min-width: 150px;
+
+  > :global(.ant-select-content) {
+    text-align: left;
+    color: var(--color-button-tertiary-text);
+  }
+
+  &:global(.ant-select-disabled) {
+    :global(.ant-select-suffix) {
+      display: none;
+    }
+  }
+}
+
+.scaleLevelSelectList {
+  :global(.ant-select-item-option-content) {
+    text-align: left;
+  }
+}
+
 .rangeRadioGroup {
   /* Overrides Ant's styling so contents can take up full width */
   width: 100%;

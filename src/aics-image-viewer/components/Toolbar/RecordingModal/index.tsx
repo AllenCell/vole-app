@@ -280,7 +280,7 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
     if (recordingMode !== RecordingMode.SCREENSHOT) {
       // Set play axis to t for prefetching.
       playControls.playingAxis = "t";
-      playControls?.onPlayingAxisChanged?.("t");
+      playControls.onPlayingAxisChanged?.("t");
       // Set explicit scale level, since otherwise playback drops to a lower res
       useViewerState.setState({ useExactScaleLevel: true, scaleLevelIndex: targetScaleLevel });
     }

@@ -10,8 +10,6 @@
     "url": "git+https://github.com/AllenCell/vole-app.git"
   },
   "scripts": {
-    "s3-build": "vite build",
-    "release-build": "vite build",
     "dev": "vite dev",
     "lint": "eslint ./",
     "lint-fix": "eslint --fix ./",

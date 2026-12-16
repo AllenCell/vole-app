@@ -60,11 +60,15 @@ export default class Mp4VideoRecorder extends CanvasRecorder<VideoRecordingOptio
     this.videoSource = new CanvasSource(this.getCanvas(), {
       codec: codec,
       quality: new Quality(this.options.quality),
-      // Video compression works by recording changes from one frame to the next. Keyframes
-      // have the full frame data saved, so adding them in ensures a smaller drop in frame
-      // quality. See https://en.wikipedia.org/wiki/Key_frame for more details.
-      // Add a keyframe every second. (1-2 seconds usually recommended)
+      // Video compression works by recording changes from one frame to the
+      // next. Keyframes have the full frame data saved, so adding them in
+      // ensures a smaller drop in frame quality. See
+      // https://en.wikipedia.org/wiki/Key_frame for more details. Add a
+      // keyframe every second. (1-2 seconds usually recommended)
       keyFrameInterval: 1,
+      // Software-based encoding is less likely to have driver-related issues
+      // and image artifacts.
+      hardwareAcceleration: "prefer-software",
     });
 
     this.output.addVideoTrack(this.videoSource, { frameRate: this.options.fps });

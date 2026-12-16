@@ -46,15 +46,20 @@ export default class CanvasOverlayRenderer {
     const text = this.options.overlay.timestamp.getText(frame);
     ctx.save();
     // Draw timestamp text
-    ctx.font = `${this.options.overlay.timestamp.fontSizePx}px sans-serif`;
+    const fontSize = this.options.overlay.timestamp.fontSizePx;
+    ctx.font = `${fontSize}px sans-serif`;
     ctx.textAlign = "right";
     ctx.textBaseline = "top";
     ctx.fillStyle = "white";
-    ctx.fillText(
-      text,
-      this.offscreenCanvas.width - this.options.overlay.timestamp.marginPx,
-      this.options.overlay.timestamp.marginPx
-    );
+    const textLines = text.split("\n");
+    for (let i = 0; i < textLines.length; i++) {
+      ctx.fillText(
+        textLines[i],
+        this.offscreenCanvas.width - this.options.overlay.timestamp.marginPx,
+        this.options.overlay.timestamp.marginPx + i * fontSize * 1.5
+      );
+    }
+
     ctx.restore();
   }
 

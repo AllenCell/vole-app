@@ -336,8 +336,26 @@ export function getTotalSteps(
   return multiscaleDims?.[scaleLevelIndex]?.shape?.[RECORDING_AXIS_TO_DIM_INDEX[recordingAxis]] ?? 0;
 }
 
-export function getVolumeTimestamp(volume: Volume): string {
+export function getVolumeTimestamp(volume: Volume, recordingAxis: RecordingAxis, step: number): string {
+  const timestamps: string[] = [];
+  // T timestamp
   const { times, timeScale, timeUnit } = volume.imageInfo;
-  const currentTime = volume.loadSpec.time;
-  return getTimestamp(currentTime, times, timeScale, timeUnit);
+  if (times <= 1 && timeScale === 0 && timeUnit === "") {
+    const currentTime = volume.loadSpec.time;
+    timestamps.push("T: " + getTimestamp(currentTime, times, timeScale, timeUnit));
+  }
+
+  // Spatial axes
+  const { multiscaleLevel, multiscaleLevelDims } = volume.imageInfo.imageInfo;
+  const { spatialUnit } = volume.imageInfo;
+  const dims = multiscaleLevelDims[multiscaleLevel];
+  if (recordingAxis === RecordingAxis.Z) {
+    timestamps.push("Z: " + getTimestamp(step, dims.shape[2], dims.spacing[2], spatialUnit));
+  } else if (recordingAxis === RecordingAxis.Y) {
+    timestamps.push("Y: " + getTimestamp(step, dims.shape[3], dims.spacing[3], spatialUnit));
+  } else if (recordingAxis === RecordingAxis.X) {
+    timestamps.push("X: " + getTimestamp(step, dims.shape[4], dims.spacing[4], spatialUnit));
+  }
+
+  return timestamps.join("\n");
 }

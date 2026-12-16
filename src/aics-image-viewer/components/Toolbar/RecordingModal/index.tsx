@@ -415,10 +415,8 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
           fontSizePx: 16,
           marginPx: 8,
           visible: true,
-          getText: (_frame: number) => {
-            // Reads the formatted timestamp from the viewer DOM.
-            // TODO: Have vole-core expose this programmatically?
-            return getVolumeTimestamp(volume);
+          getText: (step: number) => {
+            return getVolumeTimestamp(volume, recordingAxis, step);
           },
         },
       },

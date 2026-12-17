@@ -20,9 +20,9 @@
     "README.md",
     "package.json"
   ],
-  "homepage": "https://github.com/allen-cell-animated/vole-app#readme",
+  "homepage": "https://github.com/AllenCell/vole-app#readme",
   "bugs": {
-    "url": "https://github.com/allen-cell-animated/vole-app/issues"
+    "url": "https://github.com/AllenCell/vole-app/issues"
   },
   "publishConfig": {
     "registry": "https://registry.npmjs.org/",
@@ -30,7 +30,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/allen-cell-animated/vole-app.git"
+    "url": "git+https://github.com/AllenCell/vole-app.git"
   },
   "scripts": {
     "lint": "eslint ./",

@@ -2,13 +2,13 @@
   "name": "@aics/vole-website",
   "private": true,
   "description": "website for Vol-E 3D volume viewer",
-  "homepage": "https://github.com/allen-cell-animated/vole-app#readme",
+  "homepage": "https://github.com/AllenCell/vole-app#readme",
   "bugs": {
-    "url": "https://github.com/allen-cell-animated/vole-app/issues"
+    "url": "https://github.com/AllenCell/vole-app/issues"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/allen-cell-animated/vole-app.git"
+    "url": "git+https://github.com/AllenCell/vole-app.git"
   },
   "license": "BSD-3-Clause",
   "author": "Allen Institute, Cell Science",

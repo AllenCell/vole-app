@@ -19,11 +19,12 @@
     "lint-fix": "eslint --fix ./",
     "s3-build": "vite build",
     "release-build": "vite build",
+    "preview-build": "vite build",
+    "nightly-build": "vite build --base=/vole-app/",
     "start": "vite dev",
     "typeCheck": "tsc -b",
     "generateTypes": "tsc -b",
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "gh-build-nightly": "vite build --base=/vole-app/"
+    "test": "echo \"Error: no test specified\" && exit 1"
   },
   "dependencies": {
     "@aics/vole-app": "^3.8.0",

@@ -43,6 +43,7 @@ jobs:
           registry-url: https://registry.npmjs.org/
           package-manager-cache: false # Do not cache when publishing to prevent cache pollution attacks
 
+      # TODO once `website` properly imports from `app`, we will likely need an additional build step here
       - name: Install and Build
         run: npm ci && npm -w packages/website run s3-build
 

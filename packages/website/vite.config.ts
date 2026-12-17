@@ -1,10 +1,9 @@
+import voleApp from "@aics/vole-app/package.json";
+import voleCore from "@aics/vole-core/package.json";
 import react from "@vitejs/plugin-react";
 import { resolve } from "path";
-import { defineConfig } from "vite";
+import { type ConfigEnv, defineConfig, type UserConfig } from "vite";
 import svgr from "vite-plugin-svgr";
-
-import voleCore from "@aics/vole-core/package.json";
-import voleApp from "@aics/vole-app/package.json";
 
 // Add version number and build timestamp to the environment variables
 const DEFAULT_ENV = {
@@ -16,7 +15,7 @@ const DEFAULT_ENV = {
 
 process.env = DEFAULT_ENV;
 
-const DEFAULT_CONFIG = {
+const DEFAULT_CONFIG: UserConfig = {
   base: process.env.basename ?? "./",
   build: {
     rolldownOptions: {
@@ -61,4 +60,23 @@ const DEFAULT_CONFIG = {
   ],
 };
 
-module.exports = defineConfig(DEFAULT_CONFIG);
+const DEV_CONFIG = {
+  resolve: {
+    // In dev mode, add a custom condition that switches imports from packges
+    // in this repo to their source files, enabling hot-reloading.
+    // This condition has a deliberately specific name to avoid client packages
+    // triggering it and attempting to import source files from published
+    // Vol-E packages, where source files are not included.
+    conditions: ["@aics/vole-development"],
+  },
+};
+
+const buildConfig = ({ mode }: ConfigEnv): UserConfig => {
+  if (mode === "development") {
+    return defineConfig({ ...DEFAULT_CONFIG, ...DEV_CONFIG });
+  } else {
+    return defineConfig(DEFAULT_CONFIG);
+  }
+};
+
+export default buildConfig;

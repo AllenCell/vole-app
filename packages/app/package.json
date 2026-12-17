@@ -9,7 +9,7 @@
   "exports": {
     "./package.json": "./package.json",
     ".": {
-      "development": "./src/index.ts",
+      "@aics/vole-development": "./src/index.ts",
       "types": "./types/index.d.ts",
       "default": "./es/index.js"
     }

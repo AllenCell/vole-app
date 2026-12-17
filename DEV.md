@@ -7,7 +7,7 @@ instance of Vol-E.
 
 ```cmd
 npm install
-npm run start
+npm run start -w packages/website
 ```
 
 ### Configuration
@@ -24,7 +24,7 @@ file when in development mode.
 Build the `vole-app` package by running the following command.
 
 ```cmd
-npm run build
+npm run build -w packages/app
 ```
 
 Navigate to your other project repository. Run the following command to install
@@ -50,7 +50,7 @@ To make a static build of the Vol-E viewer for deployment on a web server (S3,
 Apache, etc.), run the following command:
 
 ```cmd
-npm run s3-build
+npm run s3-build -w packages/website
 ```
 
-Built files will be placed in the `imageviewer/` directory.
+Built files will be placed in the `packages/website/imageviewer/` directory.

@@ -25,6 +25,7 @@ type SharedSliderRowProps<Value = number> = {
 type DimensionSliderRowProps = SharedSliderRowProps<number[]> & {
   hideMax?: boolean;
   unitSymbol?: string;
+  animate?: boolean;
 };
 
 type IndexSliderRowProps = Omit<SharedSliderRowProps, "min">;
@@ -43,6 +44,7 @@ export const DimensionSliderRow: React.FC<DimensionSliderRowProps> = ({
   max,
   hideMax,
   unitSymbol,
+  animate,
   onSlide,
   onChange = onSlide,
   onStart,
@@ -55,6 +57,7 @@ export const DimensionSliderRow: React.FC<DimensionSliderRowProps> = ({
     ) : (
       <span className="axis-slider">
         <SmarterSlider
+          animate={animate}
           className={val.length <= 1 ? "slider-single-handle" : ""}
           connect={true}
           range={{ min, max }}
@@ -120,6 +123,8 @@ export const IndexSliderRow: React.FC<IndexSliderRowProps> = (props) => (
     valReadout={props.valReadout === undefined ? undefined : [props.valReadout + 1]}
     min={1}
     max={props.max}
+    // A new slice or time index should appear immediately when changed outside the slider.
+    animate={false}
     onSlide={([value]) => props.onSlide?.(value - 1)}
     onChange={([value]) => props.onChange?.(value - 1)}
     onStart={props.onStart}

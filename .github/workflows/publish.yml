@@ -103,5 +103,7 @@ jobs:
           package-manager-cache: false # Do not cache when publishing to prevent cache pollution attacks
       - run: npm install -g npm@11.9.0 # >= v11.5.1 required for OIDC token support
       - run: npm ci
+      # TODO do we need this, or does `publish` below trigger the `prepare` script?
+      # TODO if not, this should probably build with DEPLOYMENT_ENV=production
       - run: npm run build -w packages/app
       - run: npm publish -w packages/app --provenance # Provenance required for Trusted Publishers

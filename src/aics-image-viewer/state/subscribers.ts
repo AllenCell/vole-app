@@ -3,11 +3,12 @@ import {
   RENDERMODE_RAYMARCH,
   type AxisName as VCAxisName,
   type View3d,
+  type View3dEvents,
   type Volume,
 } from "@aics/vole-core";
 import { shallow } from "zustand/shallow";
 
-import { activeAxisMap, type AxisName } from "../shared/types";
+import { activeAxisMap, type AxisName, type XYZ } from "../shared/types";
 import { colorArrayToFloats } from "../shared/utils/colorRepresentations";
 import {
   alphaSliderToImageValue,
@@ -17,6 +18,8 @@ import {
 } from "../shared/utils/sliderValuesToImageValues";
 import { select, type useViewerState, type ViewerStore } from "./store";
 import { RenderMode, ViewMode } from "./types";
+
+const AXES: AxisName[] = ["x", "y", "z"];
 
 const REF_EQ = { fireImmediately: true };
 const DEEP_EQ = { fireImmediately: true, equalityFn: shallow };
@@ -70,6 +73,18 @@ export const subscribeViewToState = (store: typeof useViewerState, view3d: View3
   return () => unsubscribers.forEach((unsubscribe) => unsubscribe());
 };
 
+/**
+ * Pushes all three normalized triple-view slice positions into `view3d`.
+ *
+ * `view3d` resolves these against the currently loaded scale level, so they must be re-asserted whenever that
+ * level changes under us - see the corresponding effects in `App`.
+ */
+export const applyTripleSlicePositions = (view3d: View3d, slice: XYZ<number>): void => {
+  for (const axis of AXES) {
+    view3d.setTripleSlicePosition(axis as VCAxisName, slice[axis]);
+  }
+};
+
 type AxisClipUpdateInfo = {
   region: [number, number];
   slice: number;
@@ -83,6 +98,10 @@ const selectAxisClipUpdateInfo = (axis: AxisName): ((store: ViewerStore) => Axis
 export const subscribeImageToState = (store: typeof useViewerState, view3d: View3d, image: Volume): (() => void) => {
   const axisClipUpdater = (axis: AxisName) => {
     return ({ region: [minval, maxval], slice, viewMode }: AxisClipUpdateInfo) => {
+      if (viewMode === ViewMode.tripleProj) {
+        view3d.setTripleSlicePosition(axis as VCAxisName, slice);
+        return;
+      }
       let isOrtho: boolean;
       let axismin = 0.0;
       let axismax = 1.0;
@@ -122,6 +141,21 @@ export const subscribeImageToState = (store: typeof useViewerState, view3d: View
   };
 
   const unsubscribers = [
+    // Reset axis clips to full range when entering triple projection mode.
+    // TripleSliceVolume is constructed with the current settings (which may have tight 2D clips),
+    // so we clear them here so all three panes can see the full volume extent.
+    store.subscribe(
+      select("viewMode"),
+      (viewMode) => {
+        if (viewMode === ViewMode.tripleProj) {
+          AXES.forEach((axis) => {
+            view3d.setAxisClip(image, axis as VCAxisName, -0.5, 0.5, false);
+          });
+        }
+      },
+      REF_EQ
+    ),
+
     // show bounding box
     store.subscribe(
       select("showBoundingBox"),
@@ -201,5 +235,14 @@ export const subscribeImageToState = (store: typeof useViewerState, view3d: View
     // TODO reset channels, time, scene?
   ];
 
-  return () => unsubscribers.forEach((unsubscribe) => unsubscribe());
+  // Update state when the user drags crosshairs in triple-slice mode.
+  const onTripleSliceChange = ({ positions: [x, y, z] }: View3dEvents["tripleSliceChange"]): void => {
+    store.getState().changeViewerSetting("slice", { x, y, z });
+  };
+  view3d.addEventListener("tripleSliceChange", onTripleSliceChange);
+
+  return () => {
+    view3d.removeEventListener("tripleSliceChange", onTripleSliceChange);
+    unsubscribers.forEach((unsubscribe) => unsubscribe());
+  };
 };

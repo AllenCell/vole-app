@@ -61,7 +61,8 @@ jobs:
           node-version: ${{env.NODE_VERSION}}
           package-manager-cache: false # Do not cache when publishing to prevent cache pollution attacks
       - run: npm ci
-      - run: npm run typeCheck --if-present
+      # TODO remove `-w packages/app` when `website` no longer imports private members of `app`
+      - run: npm -w packages/app run typeCheck --if-present
 
   build:
     needs: [lint, typeCheck, test]

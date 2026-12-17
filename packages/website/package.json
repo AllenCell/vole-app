@@ -15,6 +15,8 @@
   "type": "commonjs",
   "main": "es/index.js",
   "scripts": {
+    "lint": "eslint ./",
+    "lint-fix": "eslint --fix ./",
     "s3-build": "vite build",
     "release-build": "vite build",
     "start": "vite dev",

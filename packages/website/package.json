@@ -24,7 +24,8 @@
     "start": "vite dev",
     "typeCheck": "tsc -b",
     "generateTypes": "tsc -b",
-    "test": "vitest run --passWithNoTests"
+    "test": "vitest run --passWithNoTests",
+    "checks": "npm run lint && npm run typeCheck && npm run test"
   },
   "dependencies": {
     "@aics/vole-app": "^3.8.0",

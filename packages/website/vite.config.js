@@ -3,14 +3,14 @@ import { resolve } from "path";
 import { defineConfig } from "vite";
 import svgr from "vite-plugin-svgr";
 
-const voleCorePackagePath = require.resolve("@aics/vole-core/package.json", { paths: [__dirname] });
-const voleAppPackagePath = require.resolve("@aics/vole-app/package.json", { paths: [__dirname] });
+import voleCore from "@aics/vole-core/package.json";
+import voleApp from "@aics/vole-app/package.json";
 
 // Add version number and build timestamp to the environment variables
 const DEFAULT_ENV = {
   ...process.env,
-  VITE_VOLEAPP_VERSION: JSON.stringify(require(voleAppPackagePath).version),
-  VITE_VOLECORE_VERSION: JSON.stringify(require(voleCorePackagePath).version),
+  VITE_VOLEAPP_VERSION: JSON.stringify(voleApp.version),
+  VITE_VOLECORE_VERSION: JSON.stringify(voleCore.version),
   VITE_BUILD_TIME_UTC: JSON.stringify(Date.now().toString()),
 };
 

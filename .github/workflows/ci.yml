@@ -63,7 +63,7 @@ jobs:
           cache: "npm"
       - run: npm ci
       # TODO remove `-w packages/app` when `website` no longer imports private members of `app`
-      - run: npm -w packages/app run typeCheck --if-present
+      - run: npm run typeCheck -w packages/app --if-present
 
   build:
     name: Build vole-app
@@ -81,7 +81,7 @@ jobs:
           node-version: ${{env.NODE_VERSION}}
           cache: "npm"
       - run: npm ci
-      - run: npm -w packages/app run build
+      - run: npm run build -w packages/app
 
   static-workflow-checks:
     name: Zizmor Static Workflow Checks

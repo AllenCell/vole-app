@@ -47,7 +47,7 @@ jobs:
 
       # TODO once `website` properly imports from `app`, we will likely need an additional build step here
       - name: Build
-        run: npm -w packages/website run release-build
+        run: npm run release-build -w packages/website
 
       - name: Rename build folder
         run: mv packages/website/imageviewer vole-app

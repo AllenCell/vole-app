@@ -38,7 +38,7 @@ jobs:
 
       # TODO once `website` properly imports from `app`, we will likely need an additional build step here
       - run: npm ci
-      - run: npm -w packages/website run nightly-build
+      - run: npm run nightly-build -w packages/website
       - name: Prepare tag
         id: prepare_tag
         if: startsWith(github.ref, 'refs/tags/')

@@ -38,7 +38,7 @@ jobs:
 
       # TODO once `website` properly imports from `app`, we will likely need an additional build step here
       - name: Build
-        run: npm -w packages/website run preview-build
+        run: npm run preview-build -w packages/website
 
       - name: Deploy preview
         uses: rossjrw/pr-preview-action@430e3dfc1de8a8ae77e77d862d25676ef9db55d1

@@ -12,6 +12,7 @@ import {
   writeMetadata,
   writeScenes,
 } from "../../../app/src";
+import { FlexRowAlignCenter } from "../../../app/src/components/shared/utils";
 import { getDefaultViewerChannelSettings } from "../../../app/src/shared/constants";
 import { isSessionSnapshot, snapshotToViewerChannelSettings } from "../../../app/src/shared/utils/parseSnapshot";
 import { select, useViewerState } from "../../../app/src/state/store";
@@ -19,7 +20,6 @@ import type { ViewerState } from "../../../app/src/state/types";
 import { VOLEAPP_VERSION, VOLECORE_VERSION } from "../constants";
 import type { AppDataProps } from "../types";
 import { encodeImageUrlProp } from "../utils/urls";
-import { FlexRowAlignCenter } from "./LandingPage/utils";
 
 import { type ErrorAlertDescription, useErrorAlert } from "../../../app/src/components/ErrorAlert";
 import Header, { HEADER_HEIGHT_PX } from "./Header";

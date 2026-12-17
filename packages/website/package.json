@@ -29,7 +29,7 @@
   },
   "dependencies": {
     "@aics/vole-app": "^3.8.0",
-    "@aics/vole-core": "^4.10.1",
+    "@aics/vole-core": "^4.10.4",
     "@ant-design/icons": "^6.3.4",
     "@fortawesome/fontawesome-svg-core": "^6.5.2",
     "@fortawesome/free-solid-svg-icons": "^6.5.2",

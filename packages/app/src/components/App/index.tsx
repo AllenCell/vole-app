@@ -372,7 +372,7 @@ const App: React.FC<AppProps> = (props) => {
     onScrub,
     maskChannelName,
   });
-  const { image, setTime, setScene } = volume;
+  const { image, setTime, setScene, playControls } = volume;
 
   const hasRawImage = !!(props.rawData && props.rawDims);
   const numScenes = hasRawImage ? 1 : ((props.imageUrl as MultisceneUrls).scenes?.length ?? 1);
@@ -392,6 +392,8 @@ const App: React.FC<AppProps> = (props) => {
   // Disable opening in new tab when viewing raw image data.
   const openInNewTab = hasRawImage ? undefined : openInNewTabCallback;
 
+  const [canvasResolution, setCanvasResolution] = useState<[number, number] | null>(null);
+
   // Imperative callbacks /////////////////////////////////////////////////////
 
   const saveIsosurface = useCallback(
@@ -400,15 +402,6 @@ const App: React.FC<AppProps> = (props) => {
     },
     [image, view3d]
   );
-
-  const saveScreenshot = useCallback((): void => {
-    view3d.capture((dataUrl: string) => {
-      const anchor = document.createElement("a");
-      anchor.href = dataUrl;
-      anchor.download = "screenshot.png";
-      anchor.click();
-    });
-  }, [view3d]);
 
   const { metadataFormatter } = props;
   const metadata = useMemo((): MetadataRecord => {
@@ -596,11 +589,14 @@ const App: React.FC<AppProps> = (props) => {
               hasCellId={!!props.cellId}
               canPathTrace={view3d ? view3d.hasWebGL2() : false}
               resetCamera={resetCamera}
-              downloadScreenshot={saveScreenshot}
               visibleControls={visibleControls}
               multiscaleDims={image?.imageInfo.imageInfo.multiscaleLevelDims}
               multiscaleIndex={image?.imageInfo.multiscaleLevel}
               openInNewTab={openInNewTab}
+              view3d={view3d}
+              volume={volume.image}
+              playControls={playControls}
+              setCanvasResolution={setCanvasResolution}
             />
             <CellViewerCanvasWrapper
               view3d={view3d}
@@ -614,6 +610,7 @@ const App: React.FC<AppProps> = (props) => {
               playingAxis={volume.playingAxis}
               setScrubbingAxis={volume.setScrubbingAxis}
               appHeight={props.appHeight}
+              canvasResolution={canvasResolution}
               visibleControls={visibleControls}
               clippingPanelOpen={clippingPanelOpen}
               onClippingPanelOpenChange={setClippingPanelOpen}

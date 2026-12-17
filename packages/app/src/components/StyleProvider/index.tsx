@@ -46,7 +46,9 @@ const theme = {
       header: palette.ltGrey,
       section: palette.white,
       body: palette.ltGrey,
+      hint: palette.medLtGreyAlt,
       error: palette.brightRed,
+      success: palette.brightGreen,
       selectionBg: palette.medPurple,
       selectionText: palette.white,
     },
@@ -121,6 +123,11 @@ const theme = {
       border: palette.medGrey,
       text: palette.ltGrey,
     },
+    progress: {
+      default: palette.medPurple,
+      success: palette.brightGreen,
+      error: palette.brightRed,
+    },
     layout: {
       dividers: palette.medGrey,
       split: palette.white,
@@ -159,6 +166,9 @@ const theme = {
     // Include web + local font files
     family:
       "'Open Sans', 'Open Sans Local', Arial, sans-serif, apple-system, BlinkMacSystemFont, 'Segoe UI','PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol'",
+    size: {
+      body: "14px",
+    },
   },
 };
 
@@ -180,6 +190,7 @@ const CssProvider = styled.div<{ $theme: AppTheme }>`
       --color-text-section: ${$theme.colors.text.section};
       --color-text-body: ${$theme.colors.text.body};
       --color-text-error: ${$theme.colors.text.error};
+      --color-text-hint: ${$theme.colors.text.hint};
 
       --color-text-selection-bg: ${$theme.colors.text.selectionBg};
       --color-text-selection-text: ${$theme.colors.text.selectionText};
@@ -243,6 +254,10 @@ const CssProvider = styled.div<{ $theme: AppTheme }>`
       --color-alert-info-text: ${$theme.colors.alert.info.text};
       --color-alert-info-bg: ${$theme.colors.alert.info.bg};
 
+      --color-progress-default: ${$theme.colors.progress.default};
+      --color-progress-success: ${$theme.colors.progress.success};
+      --color-progress-error: ${$theme.colors.progress.error};
+
       --color-layout-dividers: ${$theme.colors.layout.dividers};
 
       --color-modal-border: ${$theme.colors.modal.border};
@@ -253,6 +268,7 @@ const CssProvider = styled.div<{ $theme: AppTheme }>`
       --color-checkbox-bg: ${$theme.colors.checkbox.bg};
 
       --font-family: ${$theme.fonts.family};
+      --font-size-body: ${$theme.fonts.size.body};
     `;
   }}
 
@@ -286,7 +302,7 @@ const CssProvider = styled.div<{ $theme: AppTheme }>`
 
   p {
     color: var(--color-text-body);
-    font-size: 14px;
+    font-size: var(--font-size-body);
     font-weight: 400;
   }
 
@@ -449,6 +465,11 @@ const CssProvider = styled.div<{ $theme: AppTheme }>`
 
     &.ant-radio-button-wrapper-checked {
       color: var(--color-button-icon-active-text);
+    }
+
+    &:not(:disabled):active {
+      // Use same border color as buttons on click
+      border-color: var(--color-button-primary-active-outline);
     }
 
     &:hover,

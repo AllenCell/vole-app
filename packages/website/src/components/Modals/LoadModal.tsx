@@ -5,11 +5,11 @@ import React, { type ReactElement, useMemo, useRef, useState } from "react";
 import styled from "styled-components";
 
 import { snapshotToViewerChannelSettings, snapshotToViewerState, viewerMessageToParams } from "../../../../app/src";
+import { FlexRow } from "../../../../app/src/components/shared/utils";
 import { isSessionSnapshot } from "../../../../app/src/shared/utils/parseSnapshot";
 import type { AppDataProps } from "../../types";
 import { type RecentDataUrl, useRecentDataUrls } from "../../utils/react_utils";
 import { isValidUrl, normalizeFilePathSlashes } from "../../utils/urls";
-import { FlexRow } from "../LandingPage/utils";
 
 import MiddleTruncatedText from "../MiddleTruncatedText";
 
@@ -169,7 +169,7 @@ export default function LoadModal({ onLoad }: LoadModalProps): ReactElement {
             value={urlInput}
             onChange={(value) => setUrlInput(value)}
             onSelect={setUrlInput}
-            style={{ width: "100%" }}
+            style={{ width: "calc(100% - 68px)" }}
             allowClear={true}
             options={autoCompleteOptions}
             getPopupContainer={getAutoCompletePopupContainer}

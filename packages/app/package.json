@@ -1,6 +1,6 @@
 {
   "name": "@aics/vole-app",
-  "version": "3.8.0",
+  "version": "3.8.3",
   "description": "web viewer for 3D volume data",
   "exports": {
     "./package.json": "./package.json",
@@ -44,13 +44,15 @@
   "type": "commonjs",
   "license": "BSD-3-Clause",
   "dependencies": {
-    "@aics/vole-core": "^4.10.1",
+    "@aics/vole-core": "^4.10.4",
     "@ant-design/icons": "^6.3.4",
     "d3": "^7.9.0",
     "gl-matrix": "^3.4.4",
     "lodash": "^4.17.20",
+    "mediabunny": "^1.65.0",
     "nouislider-react": "^3.4.2",
     "react-color": "^2.19.3",
+    "react-image-crop": "^11.1.2",
     "styled-components": "^6.1.13",
     "three": "0.184.0",
     "zustand": "^5.0.6"

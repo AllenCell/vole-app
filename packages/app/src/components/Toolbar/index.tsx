@@ -1,13 +1,15 @@
-import type { VolumeDims } from "@aics/vole-core";
+import type { View3d, Volume, VolumeDims } from "@aics/vole-core";
 import { Button, Radio, Select, Tooltip } from "antd";
 import { debounce } from "lodash";
 import React, { useEffect } from "react";
 
+import type PlayControls from "../../shared/utils/playControls";
 import { select, useViewerState } from "../../state/store";
 import { ImageType, RenderMode, ViewMode } from "../../state/types";
 
 import ViewerIcon from "../shared/ViewerIcon";
 import DownloadButton from "./DownloadButton";
+import RecordingButton from "./RecordingButton";
 import ViewModeRadioButtons from "./ViewModeRadioButtons";
 
 import "./styles.css";
@@ -20,10 +22,13 @@ type ToolbarProps = {
   canPathTrace: boolean;
   multiscaleDims?: VolumeDims[];
   multiscaleIndex?: number;
+  view3d: View3d;
+  volume: Volume | null;
+  playControls: PlayControls;
 
   resetCamera: () => void;
-  downloadScreenshot: () => void;
   openInNewTab?: () => void;
+  setCanvasResolution: (resolution: [number, number] | null) => void;
 
   visibleControls: {
     autoRotateButton: boolean;
@@ -134,11 +139,10 @@ const Toolbar: React.FC<ToolbarProps> = (props) => {
   useEffect(() => {
     const bar = barRef.current;
     const wheelHandler = (e: WheelEvent): void => {
-      e.preventDefault();
-      if (e.deltaY === 0) {
-        return;
+      if (e.deltaY !== 0) {
+        e.preventDefault();
+        scrollX(e.deltaY);
       }
-      scrollX(e.deltaY);
     };
     bar?.addEventListener("wheel", wheelHandler, { passive: false });
     return () => {
@@ -296,11 +300,15 @@ const Toolbar: React.FC<ToolbarProps> = (props) => {
               hasFov={props.hasCellId && props.hasParentImage}
             />
           </Tooltip>
-          <Tooltip placement="bottom" title="Screenshot">
-            <Button className="ant-btn-icon-only btn-borderless" onClick={props.downloadScreenshot}>
-              <ViewerIcon type="camera" />
-            </Button>
-          </Tooltip>
+
+          <RecordingButton
+            view3d={props.view3d}
+            volume={props.volume}
+            playControls={props.playControls}
+            setCanvasResolution={props.setCanvasResolution}
+            multiscaleIndex={props.multiscaleIndex}
+            multiscaleDims={props.multiscaleDims}
+          />
           {visibleControls.openInNewTabButton && props.openInNewTab && (
             <Tooltip placement="bottom" title="Open in new tab">
               <Button className="ant-btn-icon-only btn-borderless" onClick={props.openInNewTab}>

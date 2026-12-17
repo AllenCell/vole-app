@@ -2,11 +2,7 @@ import { Button, Tooltip } from "antd";
 import React, { type ReactElement } from "react";
 import styled from "styled-components";
 
-import {
-  ExternalLink,
-  FlexRowAlignCenter,
-  VisuallyHidden,
-} from "../../../../src/aics-image-viewer/components/shared/utils";
+import { ExternalLink, FlexRowAlignCenter, VisuallyHidden } from "../../../../../app/src/components/shared/utils";
 import type { LoadDatasetCallback, ProjectEntry } from "../../../types";
 
 import DatasetList from "./DatasetList";

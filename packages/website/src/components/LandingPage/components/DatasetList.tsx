@@ -2,7 +2,7 @@ import { Button } from "antd";
 import React, { type ReactElement } from "react";
 import styled from "styled-components";
 
-import { VisuallyHidden } from "../../../../src/aics-image-viewer/components/shared/utils";
+import { VisuallyHidden } from "../../../../../app/src/components/shared/utils";
 import type { DatasetEntry, LoadDatasetCallback } from "../../../types";
 
 const DatasetListContainer = styled.ul`

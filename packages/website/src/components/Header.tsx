@@ -2,7 +2,7 @@ import React, { type PropsWithChildren, type ReactElement } from "react";
 import { Link } from "react-router-dom";
 import styled from "styled-components";
 
-import { FlexRowAlignCenter } from "../../src/aics-image-viewer/components/shared/utils";
+import { FlexRowAlignCenter } from "../../../app/src/components/shared/utils";
 import { AllenInstituteCellScienceLogoSVG, AllenInstituteLogo } from "../assets/icons";
 
 // TODO: Adjust this when additional buttons are added to the header.

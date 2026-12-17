@@ -22,16 +22,16 @@ export default defineConfig([
   // TODO work out how to re-enable defaults here, or whether we should actually want that.
   // importXPlugin.flatConfigs.recommended,
   globalIgnores([
-    "public/",
-    "es/",
-    "types/",
+    "**/public/",
+    "**/es/",
+    "**/types/",
     "packages/app/src/shared/utils/webgl-debug.js",
     "postcss.*.js",
     "vite.config.js",
-    "node_modules/",
+    "**/node_modules/",
     ".env",
-    "coverage/",
-    "imageviewer/",
+    "**/coverage/",
+    "**/imageviewer/",
   ]),
   {
     // Flat config only lints .js/.mjs/.cjs by default; listing ts/tsx here opts them in.

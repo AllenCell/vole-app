@@ -34,7 +34,7 @@ export default class CanvasOverlayRenderer {
     this.getCanvas = this.getCanvas.bind(this);
   }
 
-  private drawFooter(frame: number): void {
+  private drawTimestamp(frame: number): void {
     if (!this.options.overlay.timestamp.visible) {
       return;
     }
@@ -42,10 +42,10 @@ export default class CanvasOverlayRenderer {
     if (!ctx) {
       return;
     }
-
-    const text = this.options.overlay.timestamp.getText(frame);
     ctx.save();
+
     // Draw timestamp text
+    const text = this.options.overlay.timestamp.getText(frame);
     const fontSize = this.options.overlay.timestamp.fontSizePx;
     ctx.font = `${fontSize}px sans-serif`;
     ctx.textAlign = "right";
@@ -77,7 +77,7 @@ export default class CanvasOverlayRenderer {
     }
 
     // TODO: Draw footer for scale bar and timestamp
-    this.drawFooter(frame);
+    this.drawTimestamp(frame);
   }
 
   public getCanvas(): OffscreenCanvas {

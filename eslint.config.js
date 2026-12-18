@@ -22,16 +22,16 @@ export default defineConfig([
   // TODO work out how to re-enable defaults here, or whether we should actually want that.
   // importXPlugin.flatConfigs.recommended,
   globalIgnores([
-    "public/",
-    "es/",
-    "type-declarations/",
-    "src/aics-image-viewer/shared/utils/webgl-debug.js",
+    "**/public/",
+    "**/es/",
+    "**/types/",
+    "packages/app/src/shared/utils/webgl-debug.js",
     "postcss.*.js",
     "vite.config.js",
-    "node_modules/",
+    "**/node_modules/",
     ".env",
-    "coverage/",
-    "imageviewer/",
+    "**/coverage/",
+    "**/imageviewer/",
   ]),
   {
     // Flat config only lints .js/.mjs/.cjs by default; listing ts/tsx here opts them in.
@@ -109,9 +109,9 @@ export default defineConfig([
         {
           "zones": [
             // Do not allow library package to import from the web app
-            { "target": "./src", "from": "./website" },
+            { "target": "./packages/app", "from": "./packages/website" },
             // TODO: Only allow website to import from public exports of the library
-            // { "target": "./website", "from": "./src/aics-image-viewer", "except": ["./src"] },
+            // { "target": "./packages/website", "from": "./packages/app/src", "except": ["./packages/app/src"] },
           ],
         },
       ],

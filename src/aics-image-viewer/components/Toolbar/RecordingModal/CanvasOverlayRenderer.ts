@@ -10,6 +10,14 @@ export type CanvasOverlayOptions = {
      */
     offsetPx: [number, number];
   };
+  overlay: {
+    timestamp: {
+      visible: boolean;
+      getText: (frame: number) => string;
+      fontSizePx: number;
+      marginPx: number;
+    };
+  };
 };
 
 /**
@@ -20,12 +28,39 @@ export default class CanvasOverlayRenderer {
   private offscreenCanvas: OffscreenCanvas;
 
   constructor(private options: CanvasOverlayOptions) {
-    // TODO: When footer is enabled, resize the offscreen canvas to account for
-    // it (e.g. add height).
     this.offscreenCanvas = new OffscreenCanvas(options.source.dimensionsPx[0], options.source.dimensionsPx[1]);
 
     this.setFrame = this.setFrame.bind(this);
     this.getCanvas = this.getCanvas.bind(this);
+  }
+
+  private drawTimestamp(frame: number): void {
+    if (!this.options.overlay.timestamp.visible) {
+      return;
+    }
+    const ctx = this.offscreenCanvas.getContext("2d");
+    if (!ctx) {
+      return;
+    }
+    ctx.save();
+
+    // Draw timestamp text
+    const text = this.options.overlay.timestamp.getText(frame);
+    const fontSize = this.options.overlay.timestamp.fontSizePx;
+    ctx.font = `${fontSize}px sans-serif`;
+    ctx.textAlign = "right";
+    ctx.textBaseline = "top";
+    ctx.fillStyle = "white";
+    const textLines = text.split("\n");
+    for (let i = 0; i < textLines.length; i++) {
+      ctx.fillText(
+        textLines[i],
+        this.offscreenCanvas.width - this.options.overlay.timestamp.marginPx,
+        this.options.overlay.timestamp.marginPx + i * fontSize * 1.5
+      );
+    }
+
+    ctx.restore();
   }
 
   public async setFrame(frame: number): Promise<void> {
@@ -42,6 +77,7 @@ export default class CanvasOverlayRenderer {
     }
 
     // TODO: Draw footer for scale bar and timestamp
+    this.drawTimestamp(frame);
   }
 
   public getCanvas(): OffscreenCanvas {

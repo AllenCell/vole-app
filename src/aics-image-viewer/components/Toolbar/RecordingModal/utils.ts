@@ -1,8 +1,9 @@
-import type { View3d, VolumeDims } from "@aics/vole-core";
+import type { View3d, Volume, VolumeDims } from "@aics/vole-core";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Crop } from "react-image-crop";
 
 import { clamp } from "../../../shared/utils/math";
+import { getProgress, getTimestamp } from "../../../shared/utils/timestampFormat";
 import { RecordingAxis, VideoQuality } from "./types";
 
 export function getFrameCount(min: number, max: number, frameIncrement: number): number {
@@ -333,4 +334,28 @@ export function getTotalSteps(
   recordingAxis: RecordingAxis
 ): number {
   return multiscaleDims?.[scaleLevelIndex]?.shape?.[RECORDING_AXIS_TO_DIM_INDEX[recordingAxis]] ?? 0;
+}
+
+export function getVolumeTimestamp(volume: Volume, recordingAxis: RecordingAxis, step: number): string {
+  const timestamps: string[] = [];
+  // T timestamp
+  const { times, timeScale, timeUnit } = volume.imageInfo;
+  if (times <= 1 && timeScale === 0 && timeUnit === "") {
+    const currentTime = volume.loadSpec.time;
+    timestamps.push("T: " + getTimestamp(currentTime, times, timeScale, timeUnit));
+  }
+
+  // Spatial axes
+  const { multiscaleLevel, multiscaleLevelDims } = volume.imageInfo.imageInfo;
+  const { spatialUnit } = volume.imageInfo;
+  const dims = multiscaleLevelDims[multiscaleLevel];
+  if (recordingAxis === RecordingAxis.Z) {
+    timestamps.push("Z: " + getProgress(step, dims.shape[2], dims.spacing[2], spatialUnit));
+  } else if (recordingAxis === RecordingAxis.Y) {
+    timestamps.push("Y: " + getProgress(step, dims.shape[3], dims.spacing[3], spatialUnit));
+  } else if (recordingAxis === RecordingAxis.X) {
+    timestamps.push("X: " + getProgress(step, dims.shape[4], dims.spacing[4], spatialUnit));
+  }
+
+  return timestamps.join("\n");
 }

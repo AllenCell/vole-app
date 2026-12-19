@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { Crop } from "react-image-crop";
 
 import { clamp } from "../../../shared/utils/math";
-import { getTimestamp } from "../../../shared/utils/timestampFormat";
+import { getProgress, getTimestamp } from "../../../shared/utils/timestampFormat";
 import { RecordingAxis, VideoQuality } from "./types";
 
 export function getFrameCount(min: number, max: number, frameIncrement: number): number {
@@ -350,11 +350,11 @@ export function getVolumeTimestamp(volume: Volume, recordingAxis: RecordingAxis,
   const { spatialUnit } = volume.imageInfo;
   const dims = multiscaleLevelDims[multiscaleLevel];
   if (recordingAxis === RecordingAxis.Z) {
-    timestamps.push("Z: " + getTimestamp(step, dims.shape[2], dims.spacing[2], spatialUnit));
+    timestamps.push("Z: " + getProgress(step, dims.shape[2], dims.spacing[2], spatialUnit));
   } else if (recordingAxis === RecordingAxis.Y) {
-    timestamps.push("Y: " + getTimestamp(step, dims.shape[3], dims.spacing[3], spatialUnit));
+    timestamps.push("Y: " + getProgress(step, dims.shape[3], dims.spacing[3], spatialUnit));
   } else if (recordingAxis === RecordingAxis.X) {
-    timestamps.push("X: " + getTimestamp(step, dims.shape[4], dims.spacing[4], spatialUnit));
+    timestamps.push("X: " + getProgress(step, dims.shape[4], dims.spacing[4], spatialUnit));
   }
 
   return timestamps.join("\n");

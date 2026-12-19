@@ -5,11 +5,11 @@
  */
 
 export const enum TimeUnit {
-  MILLISECOND,
-  SECOND,
-  MINUTE,
-  HOUR,
-  DAY,
+  MILLISECOND = 0,
+  SECOND = 1,
+  MINUTE = 2,
+  HOUR = 3,
+  DAY = 4,
 }
 
 const recognizedTimeUnits: Record<TimeUnit, Set<string>> = {
@@ -34,7 +34,7 @@ const recognizedTimeUnits: Record<TimeUnit, Set<string>> = {
 export function parseTimeUnit(unit: string): TimeUnit | undefined {
   for (const [timeUnit, recognizedUnits] of Object.entries(recognizedTimeUnits)) {
     if (recognizedUnits.has(unit)) {
-      return timeUnit as unknown as TimeUnit;
+      return Number.parseInt(timeUnit, 10) as unknown as TimeUnit;
     }
   }
   return undefined;
@@ -54,49 +54,6 @@ function digitToUnicodeSupercript(n: number): string {
 }
 
 /**
- * Converts a number to scientific notation with the specified number of significant
- * figures, handling negative numbers and rounding.
- * @param input The number to convert.
- * @param significantFigures the number of signficant figures/digits. Must be >= 1.
- * @returns a string, formatted as a number in scientific notation.
- * @example
- * ```
- * numberToSciNotation(1, 3) // "1.00×10⁰"
- * numberToSciNotation(0.99, 2) // "9.9×10⁻¹"
- * numberToSciNotation(0.999, 2) // "1.0×10⁰"
- * numberToSciNotation(-0.05, 1) // "-5×10⁻²"
- * numberToSciNotation(1400, 3) // "1.40×10³"
- * ```
- */
-function numberToSciNotation(input: number, sigFigs: number = DEFAULT_SIG_FIGS): string {
-  const nativeExpForm = input.toExponential(sigFigs - 1);
-  const [significand, exponent] = nativeExpForm.split("e");
-  const expSign = exponent[0] === "-" ? "⁻" : "";
-  const expDigits = exponent.slice(1).split("");
-  const expSuperscript = expDigits.map((digit) => digitToUnicodeSupercript(Number(digit))).join("");
-  return `${significand}×10${expSign}${expSuperscript}`;
-}
-
-/**
- * Returns a string-encoded number rounded to a specified decimal precision, without ever formatting in scientific
- * notation like `Number.toPrecision` might do.
- */
-function toSigFigs(value: number, sigFigs: number): string {
-  const exponent = Math.floor(Math.log10(Math.abs(value)));
-  return value.toFixed(Math.max(sigFigs - exponent - 1, 0));
-}
-
-/** Trims trailing instances of `char` off the end of `str`. */
-// This is not technically a number utility, but it's useful to `formatNumber` below.
-function trimTrailing(str: string, char: string): string {
-  let i = str.length - 1;
-  while (str[i] === char) {
-    i--;
-  }
-  return str.slice(0, i + 1);
-}
-
-/**
  * Formats numbers for display as a string with a (hopefully) limited length.
  *
  * - If the number is an integer with 4 or fewer digits, it is returned as a string.
@@ -105,28 +62,37 @@ function trimTrailing(str: string, char: string): string {
  *   `sciSigFigs` significant figures. (Default `sigFigs - 2`, so 3 if neither are specified. The `- 2` leaves space
  *   for the exponential part. Remember: the purpose of this function is keeping number strings *consistently* short!)
  */
-export function formatNumber(
-  value: number,
-  sigFigs: number = DEFAULT_SIG_FIGS,
-  sciSigFigs: number = sigFigs - 2
-): string {
-  const valueAbs = Math.abs(value);
+export function formatProgress(index: number, steps: number, increment: number, unit: string): string {
+  const progress = index * increment;
+  const total = steps * increment;
+  const incrementPower = Math.floor(Math.log10(Math.abs(increment)));
 
-  if (Number.isInteger(value)) {
-    // Format integers with 5+ digits in scientific notation
-    if (valueAbs >= 10_000) {
-      return numberToSciNotation(value, sciSigFigs);
-    }
-    // Just stringify other integers
-    return value.toString();
+  const paddedUnit = unit !== "" ? ` ${unit}` : "";
+
+  if (Number.isInteger(increment)) {
+    // Just stringify integers
+    return `${progress.toString()} / ${total.toString()}${paddedUnit}`;
+  } else if (total <= 100_000 && total > 0.001) {
+    // Keep consistent decimals between numerator and denominator based on
+    // number of steps
+    const decimalPlaces = Math.max(-incrementPower, 0);
+    return `${progress.toFixed(decimalPlaces)} / ${total.toFixed(decimalPlaces)}${paddedUnit}`;
   } else {
-    const numStr = toSigFigs(value, sigFigs);
-    const numRounded = Math.abs(Number(numStr));
-    if (numRounded >= 10_000 || numRounded < 0.01) {
-      return numberToSciNotation(value, sciSigFigs);
-    }
-    const trimmed = trimTrailing(numStr, "0");
-    return trimmed.endsWith(".") ? trimmed.slice(0, -1) : trimmed;
+    // Very large or very small numbers; use scientific notation.
+    // ex: 1.23 / 4.56 ×10³
+    const totalPower = Math.floor(Math.log10(Math.abs(total)));
+
+    const decimalPlaces = Math.max(totalPower - incrementPower, 0);
+    const nativeExpForm = total.toExponential(decimalPlaces);
+    const [, exponent] = nativeExpForm.split("e");
+    const expSign = exponent[0] === "-" ? "⁻" : "";
+    const expDigits = exponent.slice(1).split("");
+    const expSuperscript = expDigits.map((digit) => digitToUnicodeSupercript(Number(digit))).join("");
+
+    const progressExp = (progress / Math.pow(10, totalPower)).toFixed(decimalPlaces);
+    const totalExp = (total / Math.pow(10, totalPower)).toFixed(decimalPlaces);
+
+    return `${progressExp} / ${totalExp} ×10${expSign}${expSuperscript}${paddedUnit}`;
   }
 }
 
@@ -206,7 +172,7 @@ function formatTimestamp(
 }
 
 /**
- * Gets a timestamp formatted as `{time} / {total} {unit}`. If `unit` is a
+ * Gets a timestamp formatted as `{current} / {total} {unit}`. If `unit` is a
  * recognized time unit, the timestamp will be formatted as a `d:hh:mm:ss.ms`
  * string.
  *
@@ -239,7 +205,9 @@ export function getTimestamp(timeIndex: number, totalIndices: number, timeScale:
   const scaledMaxTime = (totalIndices - 1) * timeScale;
 
   if (timeUnit === undefined) {
-    return `${formatNumber(scaledTime)} / ${formatNumber(scaledMaxTime)} ${unit}`.trim();
+    // Spatial axis or other non-time unit.
+    const steps = totalIndices - 1;
+    return formatProgress(timeIndex, steps, timeScale, unit);
   }
 
   const timeMs = timeToMilliseconds(scaledTime, timeUnit);
@@ -259,4 +227,13 @@ export function getTimestamp(timeIndex: number, totalIndices: number, timeScale:
   const { timestamp: totalTimestamp } = formatTimestamp(totalMs, options);
 
   return `${timestamp} / ${totalTimestamp} ${units}`;
+}
+
+export function getProgressLabel(index: number, totalIndices: number, increment: number, unit: string): string {
+  if (unit === "" && increment === 1) {
+    // Represents a slice; use 1-based indexing
+    return `${index + 1} / ${totalIndices}`;
+  }
+
+  return formatProgress(index, totalIndices - 1, increment, unit);
 }

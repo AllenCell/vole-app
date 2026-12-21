@@ -347,7 +347,7 @@ export function getVolumeTimestamp(
   const timestamps: string[] = [];
   // T timestamp
   const { times, timeScale, timeUnit } = volume.imageInfo;
-  if (times >= 1 && timeScale !== 0) {
+  if (times > 1 && timeScale !== 0) {
     const currentTime = volume.loadSpec.time;
     timestamps.push("T: " + padTimestamp(getTimestamp(currentTime, times, timeScale, timeUnit)));
   }

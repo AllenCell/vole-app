@@ -90,32 +90,32 @@ export function formatProgress(index: number, steps: number, increment: number, 
   const total = steps * increment;
   const incrementPower = Math.floor(Math.log10(Math.abs(increment)));
 
-  const paddedUnit = unit !== "" ? ` ${unit}` : "";
   const showExtraDigit = doesIncrementRoundToTwoSigFigs(increment);
 
   if (Number.isInteger(increment)) {
     // Just stringify integers
-    return `${progress.toString()} / ${total.toString()}${paddedUnit}`;
+    return `${progress.toString()} / ${total.toString()} ${unit}`.trim();
   } else if ((total <= 100_000 && total > 0.001) || total === 0) {
-    // Keep consistent decimals between numerator and denominator based on
-    // number of steps
+    // Keep consistent decimals between numerator and denominator. If increment
+    // is a decimal (incrementPower < 0), show the number of decimals required
+    // to show up to its first two significant digits. Otherwise, show no
+    // decimals.
     const decimalPlaces = Math.max(-incrementPower, 0) + (showExtraDigit ? 1 : 0);
-    return `${progress.toFixed(decimalPlaces)} / ${total.toFixed(decimalPlaces)}${paddedUnit}`;
+    return `${progress.toFixed(decimalPlaces)} / ${total.toFixed(decimalPlaces)} ${unit}`.trim();
   } else {
     // Very large or very small numbers; use scientific notation.
     // ex: 1.23 / 4.56 ×10³
-    const totalPower = Math.floor(Math.log10(Math.abs(total)));
+    const exponent = Math.floor(Math.log10(Math.abs(total)));
 
-    const decimalPlaces = Math.max(totalPower - incrementPower, 0) + (showExtraDigit ? 1 : 0);
-    const exponent = totalPower;
+    const decimalPlaces = Math.max(exponent - incrementPower, 0) + (showExtraDigit ? 1 : 0);
     const expSign = exponent < 0 ? "⁻" : "";
     const expDigits = Math.abs(exponent).toString().split("");
     const expSuperscript = expDigits.map((digit) => digitToUnicodeSupercript(Number(digit))).join("");
 
-    const progressExp = (progress / Math.pow(10, totalPower)).toFixed(decimalPlaces);
-    const totalExp = (total / Math.pow(10, totalPower)).toFixed(decimalPlaces);
+    const progressExp = (progress / Math.pow(10, exponent)).toFixed(decimalPlaces);
+    const totalExp = (total / Math.pow(10, exponent)).toFixed(decimalPlaces);
 
-    return `${progressExp} / ${totalExp} ×10${expSign}${expSuperscript}${paddedUnit}`;
+    return `${progressExp} / ${totalExp} ×10${expSign}${expSuperscript} ${unit}`.trim();
   }
 }
 
@@ -228,7 +228,7 @@ export function getTimestamp(timeIndex: number, totalIndices: number, timeScale:
   const scaledMaxTime = (totalIndices - 1) * timeScale;
 
   if (timeUnit === undefined) {
-    // Spatial axis or other non-time unit.
+    // Display timestamps with unrecognized units as progression
     const steps = totalIndices - 1;
     return formatProgress(timeIndex, steps, timeScale, unit);
   }

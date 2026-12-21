@@ -235,7 +235,7 @@ export default function RecordingDimensionControls(props: RecordingDimensionCont
             </FlexColumn>
           </FlexColumn>
         </SettingsItem>
-        <SettingsItem label="Show timestamp">
+        <SettingsItem label="Show timestamp" htmlFor={RecordingDimensionControlsHtmlIds.SHOW_TIMESTAMP_CHECKBOX}>
           <div style={{ width: "fit-content" }}>
             <Checkbox
               id={RecordingDimensionControlsHtmlIds.SHOW_TIMESTAMP_CHECKBOX}

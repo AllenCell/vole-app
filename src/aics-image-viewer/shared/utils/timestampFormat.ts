@@ -96,7 +96,7 @@ export function formatProgress(index: number, steps: number, increment: number, 
   if (Number.isInteger(increment)) {
     // Just stringify integers
     return `${progress.toString()} / ${total.toString()}${paddedUnit}`;
-  } else if (total <= 100_000 && total > 0.001) {
+  } else if ((total <= 100_000 && total > 0.001) || total === 0) {
     // Keep consistent decimals between numerator and denominator based on
     // number of steps
     const decimalPlaces = Math.max(-incrementPower, 0) + (showExtraDigit ? 1 : 0);
@@ -107,10 +107,9 @@ export function formatProgress(index: number, steps: number, increment: number, 
     const totalPower = Math.floor(Math.log10(Math.abs(total)));
 
     const decimalPlaces = Math.max(totalPower - incrementPower, 0) + (showExtraDigit ? 1 : 0);
-    const nativeExpForm = total.toExponential(decimalPlaces);
-    const [, exponent] = nativeExpForm.split("e");
-    const expSign = exponent[0] === "-" ? "⁻" : "";
-    const expDigits = exponent.slice(1).split("");
+    const exponent = totalPower;
+    const expSign = exponent < 0 ? "⁻" : "";
+    const expDigits = Math.abs(exponent).toString().split("");
     const expSuperscript = expDigits.map((digit) => digitToUnicodeSupercript(Number(digit))).join("");
 
     const progressExp = (progress / Math.pow(10, totalPower)).toFixed(decimalPlaces);

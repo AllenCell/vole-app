@@ -341,7 +341,7 @@ export function getVolumeTimestamp(
   volume: Volume,
   recordingAxis: RecordingAxis,
   viewMode: ViewMode,
-  step: number
+  slice: number
 ): string {
   const timestamps: string[] = [];
   // T timestamp
@@ -356,11 +356,11 @@ export function getVolumeTimestamp(
   const { spatialUnit } = volume.imageInfo;
   const dims = multiscaleLevelDims[multiscaleLevel];
   if (recordingAxis === RecordingAxis.Z || viewMode === ViewMode.xy) {
-    timestamps.push("Z: " + padTimestamp(getProgressLabel(step, dims.shape[2], dims.spacing[2], spatialUnit)));
+    timestamps.push("Z: " + padTimestamp(getProgressLabel(slice, dims.shape[2], dims.spacing[2], spatialUnit)));
   } else if (recordingAxis === RecordingAxis.Y || viewMode === ViewMode.xz) {
-    timestamps.push("Y: " + padTimestamp(getProgressLabel(step, dims.shape[3], dims.spacing[3], spatialUnit)));
+    timestamps.push("Y: " + padTimestamp(getProgressLabel(slice, dims.shape[3], dims.spacing[3], spatialUnit)));
   } else if (recordingAxis === RecordingAxis.X || viewMode === ViewMode.yz) {
-    timestamps.push("X: " + padTimestamp(getProgressLabel(step, dims.shape[4], dims.spacing[4], spatialUnit)));
+    timestamps.push("X: " + padTimestamp(getProgressLabel(slice, dims.shape[4], dims.spacing[4], spatialUnit)));
   }
 
   return timestamps.join("\n");

@@ -54,13 +54,33 @@ function digitToUnicodeSupercript(n: number): string {
 }
 
 /**
- * Formats numbers for display as a string with a (hopefully) limited length.
+ * Returns whether, when rounding to one past the first significant digit of the
+ * increment, the next digit would also be non-zero.
+ * @example
+ * doesIncrementRoundToTwoSigFigs(1.0) // false
+ * doesIncrementRoundToTwoSigFigs(1.1) // true
+ * doesIncrementRoundToTwoSigFigs(1.05) // true
+ * doesIncrementRoundToTwoSigFigs(0.00023) // false
+ * doesIncrementRoundToTwoSigFigs(0.00025) // true
+ */
+function doesIncrementRoundToTwoSigFigs(n: number): boolean {
+  const absNumber = Math.abs(n);
+  if (absNumber === 0) {
+    return false;
+  }
+  const power = Math.floor(Math.log10(absNumber));
+  const tensPlace = Math.round(absNumber / Math.pow(10, power - 1));
+  return tensPlace % 10 !== 0;
+}
+
+/**
+ * Formats progression values along a spatial or temporal axis, returning a
+ * string in the format "{current} / {total} {unit}".
  *
- * - If the number is an integer with 4 or fewer digits, it is returned as a string.
- * - If the number is a decimal, it is rounded to `sigFigs` significant figures. (default 5)
- * - If the number's absolute value is over 10,000 or less than 0.01, it is formatted in scientific notation to
- *   `sciSigFigs` significant figures. (Default `sigFigs - 2`, so 3 if neither are specified. The `- 2` leaves space
- *   for the exponential part. Remember: the purpose of this function is keeping number strings *consistently* short!)
+ * - If the progress is in integers, it is returned as a string.
+ * - If the progress is in decimals, the progress and total will be formatted to
+ *   the same number of decimal places. If the value is very large or very
+ *   small, scientific notation will be used.
  */
 export function formatProgress(index: number, steps: number, increment: number, unit: string): string {
   const progress = index * increment;
@@ -68,6 +88,7 @@ export function formatProgress(index: number, steps: number, increment: number, 
   const incrementPower = Math.floor(Math.log10(Math.abs(increment)));
 
   const paddedUnit = unit !== "" ? ` ${unit}` : "";
+  const showExtraDigit = doesIncrementRoundToTwoSigFigs(increment);
 
   if (Number.isInteger(increment)) {
     // Just stringify integers
@@ -75,14 +96,14 @@ export function formatProgress(index: number, steps: number, increment: number, 
   } else if (total <= 100_000 && total > 0.001) {
     // Keep consistent decimals between numerator and denominator based on
     // number of steps
-    const decimalPlaces = Math.max(-incrementPower, 0);
+    const decimalPlaces = Math.max(-incrementPower, 0) + (showExtraDigit ? 1 : 0);
     return `${progress.toFixed(decimalPlaces)} / ${total.toFixed(decimalPlaces)}${paddedUnit}`;
   } else {
     // Very large or very small numbers; use scientific notation.
     // ex: 1.23 / 4.56 ×10³
     const totalPower = Math.floor(Math.log10(Math.abs(total)));
 
-    const decimalPlaces = Math.max(totalPower - incrementPower, 0);
+    const decimalPlaces = Math.max(totalPower - incrementPower, 0) + (showExtraDigit ? 1 : 0);
     const nativeExpForm = total.toExponential(decimalPlaces);
     const [, exponent] = nativeExpForm.split("e");
     const expSign = exponent[0] === "-" ? "⁻" : "";
@@ -229,6 +250,15 @@ export function getTimestamp(timeIndex: number, totalIndices: number, timeScale:
   return `${timestamp} / ${totalTimestamp} ${units}`;
 }
 
+/**
+ * Formats progression (progress / total) along a spatial or temporal axis.
+ * @param index - The current progress index.
+ * @param totalIndices - The total number of indices.
+ * @param increment - The increment per step.
+ * @param unit - The unit of measurement (ex: "um" for micrometers).
+ * @returns A formatted string representing the progress and total along the
+ * specified axis, in the format "{current} / {total} {unit}".
+ */
 export function getProgressLabel(index: number, totalIndices: number, increment: number, unit: string): string {
   if (unit === "" && increment === 1) {
     // Represents a slice; use 1-based indexing

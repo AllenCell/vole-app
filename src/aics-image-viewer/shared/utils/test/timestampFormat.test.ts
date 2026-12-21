@@ -143,10 +143,6 @@ describe("getProgressLabel", () => {
     expect(getProgressLabel(251, 1001, 0.1, "um")).toBe("25.1 / 100.0 um");
     expect(getProgressLabel(250, 1001, 0.1, "um")).toBe("25.0 / 100.0 um");
 
-    expect(getProgressLabel(0, 1001, 1.5, "um")).toBe("0 / 1500 um");
-    expect(getProgressLabel(250, 1001, 1.5, "um")).toBe("375 / 1500 um");
-    expect(getProgressLabel(251, 1001, 1.5, "um")).toBe("377 / 1500 um");
-
     expect(getProgressLabel(250, 1001, 0.001, "um")).toBe("0.250 / 1.000 um");
     expect(getProgressLabel(254, 1001, 0.001, "um")).toBe("0.254 / 1.000 um");
     expect(getProgressLabel(0, 1001, 0.001, "um")).toBe("0.000 / 1.000 um");
@@ -154,6 +150,64 @@ describe("getProgressLabel", () => {
     expect(getProgressLabel(0, 501, 0.001, "um")).toBe("0.000 / 0.500 um");
     expect(getProgressLabel(1, 501, 0.001, "um")).toBe("0.001 / 0.500 um");
     expect(getProgressLabel(10, 501, 0.001, "um")).toBe("0.010 / 0.500 um");
+  });
+
+  it("shows additional decimal places for unit scales where second digit is non-zero", () => {
+    // additional decimal not shown
+    expect(getProgressLabel(0, 1001, 1, "um")).toBe("0 / 1000 um");
+    expect(getProgressLabel(1, 1001, 1, "um")).toBe("1 / 1000 um");
+    expect(getProgressLabel(250, 1001, 1, "um")).toBe("250 / 1000 um");
+    expect(getProgressLabel(251, 1001, 1, "um")).toBe("251 / 1000 um");
+
+    expect(getProgressLabel(0, 1001, 1.009, "um")).toBe("0 / 1009 um");
+    expect(getProgressLabel(1, 1001, 1.009, "um")).toBe("1 / 1009 um");
+    expect(getProgressLabel(250, 1001, 1.009, "um")).toBe("252 / 1009 um");
+    expect(getProgressLabel(251, 1001, 1.009, "um")).toBe("253 / 1009 um");
+
+    expect(getProgressLabel(0, 1001, 2.0, "um")).toBe("0 / 2000 um");
+    expect(getProgressLabel(1, 1001, 2.0, "um")).toBe("2 / 2000 um");
+    expect(getProgressLabel(250, 1001, 2.0, "um")).toBe("500 / 2000 um");
+    expect(getProgressLabel(251, 1001, 2.0, "um")).toBe("502 / 2000 um");
+
+    // additional decimal shown
+    expect(getProgressLabel(0, 1001, 1.1, "um")).toBe("0.0 / 1100.0 um");
+    expect(getProgressLabel(1, 1001, 1.1, "um")).toBe("1.1 / 1100.0 um");
+    expect(getProgressLabel(250, 1001, 1.1, "um")).toBe("275.0 / 1100.0 um");
+    expect(getProgressLabel(251, 1001, 1.1, "um")).toBe("276.1 / 1100.0 um");
+
+    expect(getProgressLabel(0, 1001, 1.5, "um")).toBe("0.0 / 1500.0 um");
+    expect(getProgressLabel(1, 1001, 1.5, "um")).toBe("1.5 / 1500.0 um");
+    expect(getProgressLabel(250, 1001, 1.5, "um")).toBe("375.0 / 1500.0 um");
+    expect(getProgressLabel(251, 1001, 1.5, "um")).toBe("376.5 / 1500.0 um");
+
+    expect(getProgressLabel(0, 1001, 2.1, "um")).toBe("0.0 / 2100.0 um");
+    expect(getProgressLabel(1, 1001, 2.1, "um")).toBe("2.1 / 2100.0 um");
+    expect(getProgressLabel(250, 1001, 2.1, "um")).toBe("525.0 / 2100.0 um");
+    expect(getProgressLabel(251, 1001, 2.1, "um")).toBe("527.1 / 2100.0 um");
+  });
+
+  it("shows additional decimal places for sci notation", () => {
+    // additional decimal not shown
+    expect(getProgressLabel(0, 1001, 100.00000001, "um")).toBe("0.000 / 1.000 ×10⁵ um");
+    expect(getProgressLabel(1, 1001, 100.00000001, "um")).toBe("0.001 / 1.000 ×10⁵ um");
+    expect(getProgressLabel(250, 1001, 100.00000001, "um")).toBe("0.250 / 1.000 ×10⁵ um");
+    expect(getProgressLabel(251, 1001, 100.00000001, "um")).toBe("0.251 / 1.000 ×10⁵ um");
+
+    expect(getProgressLabel(0, 1001, 100.9, "um")).toBe("0.000 / 1.009 ×10⁵ um");
+    expect(getProgressLabel(1, 1001, 100.9, "um")).toBe("0.001 / 1.009 ×10⁵ um");
+    expect(getProgressLabel(250, 1001, 100.9, "um")).toBe("0.252 / 1.009 ×10⁵ um");
+    expect(getProgressLabel(251, 1001, 100.9, "um")).toBe("0.253 / 1.009 ×10⁵ um");
+
+    // additional decimal shown
+    expect(getProgressLabel(0, 1001, 109.9, "um")).toBe("0.0000 / 1.0990 ×10⁵ um");
+    expect(getProgressLabel(1, 1001, 109.9, "um")).toBe("0.0011 / 1.0990 ×10⁵ um");
+    expect(getProgressLabel(250, 1001, 109.9, "um")).toBe("0.2747 / 1.0990 ×10⁵ um");
+    expect(getProgressLabel(251, 1001, 109.9, "um")).toBe("0.2758 / 1.0990 ×10⁵ um");
+
+    expect(getProgressLabel(0, 1001, 110.00000001, "um")).toBe("0.0000 / 1.1000 ×10⁵ um");
+    expect(getProgressLabel(1, 1001, 110.00000001, "um")).toBe("0.0011 / 1.1000 ×10⁵ um");
+    expect(getProgressLabel(250, 1001, 110.00000001, "um")).toBe("0.2750 / 1.1000 ×10⁵ um");
+    expect(getProgressLabel(251, 1001, 110.00000001, "um")).toBe("0.2761 / 1.1000 ×10⁵ um");
   });
 
   it("has consistent decimal places when using scientific notation", () => {

@@ -77,7 +77,6 @@ export default class CanvasOverlayRenderer {
       ctx.drawImage(this.options.source.getCanvas(), offsetX, offsetY, width, height, 0, 0, width, height);
     }
 
-    // TODO: Draw footer for scale bar and timestamp
     this.drawTimestamp(frame);
   }
 

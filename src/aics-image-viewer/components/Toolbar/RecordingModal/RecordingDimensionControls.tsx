@@ -1,7 +1,7 @@
 import type { View3d } from "@aics/vole-core";
 import { LockOutlined, UnlockOutlined, WarningOutlined } from "@ant-design/icons";
 import { Button, Card, Checkbox, InputNumber, Space, Tooltip } from "antd";
-import React, { type ReactElement, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { type ReactElement, useCallback, useEffect, useRef, useState } from "react";
 import type { Crop } from "react-image-crop";
 
 import { TOOLTIP_TRIGGER } from "../../../shared/constants";
@@ -60,11 +60,6 @@ export default function RecordingDimensionControls(props: RecordingDimensionCont
 
   const [widthInput, setWidthInput] = useState(dimensions[0]);
   const [heightInput, setHeightInput] = useState(dimensions[1]);
-
-  const finalFileDimensions = useMemo(() => {
-    const dimensions = [...exportDimensions];
-    return dimensions;
-  }, [exportDimensions]);
 
   //// MARK: Listeners
 
@@ -252,7 +247,7 @@ export default function RecordingDimensionControls(props: RecordingDimensionCont
         </SettingsItem>
         <SettingsItem label="Exported file dimensions" isDisplayOnly={true} labelStyle={{ marginBottom: "auto" }}>
           <p className={styles.hintText} id={RecordingDimensionControlsHtmlIds.FINAL_DIMENSIONS_TEXT}>
-            {`${finalFileDimensions[0]} × ${finalFileDimensions[1]} `}
+            {`${exportDimensions[0]} × ${exportDimensions[1]} `}
           </p>
           <p style={{ color: "var(--color-alert-warning-text)", textAlign: "left", minHeight: "22px" }}>
             {sizeWarningText && (

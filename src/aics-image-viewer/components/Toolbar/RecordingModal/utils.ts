@@ -4,9 +4,8 @@ import type { Crop } from "react-image-crop";
 
 import { clamp } from "../../../shared/utils/math";
 import { getProgressLabel, getTimestamp, padTimestamp } from "../../../shared/utils/timestampFormat";
+import { ViewMode } from "../../../state/types";
 import { RecordingAxis, VideoQuality } from "./types";
-
-import { ViewMode } from "../../../..";
 
 export function getFrameCount(min: number, max: number, frameIncrement: number): number {
   return Math.max(Math.ceil(((max ?? 1) - min + 1) / frameIncrement), 1);
@@ -364,6 +363,5 @@ export function getVolumeTimestamp(
     timestamps.push("X: " + padTimestamp(getProgressLabel(step, dims.shape[4], dims.spacing[4], spatialUnit)));
   }
 
-  console.log("Timestamps:", timestamps);
   return timestamps.join("\n");
 }

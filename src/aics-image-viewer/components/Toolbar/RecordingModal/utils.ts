@@ -2,6 +2,7 @@ import type { View3d, Volume, VolumeDims } from "@aics/vole-core";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Crop } from "react-image-crop";
 
+import type { XYZ } from "../../../shared/types";
 import { clamp } from "../../../shared/utils/math";
 import { getProgressLabel, getTimestamp, padTimestamp } from "../../../shared/utils/timestampFormat";
 import { ViewMode } from "../../../state/types";
@@ -341,7 +342,7 @@ export function getVolumeTimestamp(
   volume: Volume,
   recordingAxis: RecordingAxis,
   viewMode: ViewMode,
-  slice: number
+  slice: XYZ<number>
 ): string {
   const timestamps: string[] = [];
   // T timestamp
@@ -356,11 +357,14 @@ export function getVolumeTimestamp(
   const { spatialUnit } = volume.imageInfo;
   const dims = multiscaleLevelDims[multiscaleLevel];
   if (recordingAxis === RecordingAxis.Z || viewMode === ViewMode.xy) {
-    timestamps.push("Z: " + padTimestamp(getProgressLabel(slice, dims.shape[2], dims.spacing[2], spatialUnit)));
+    const zSlice = slice.z * dims.shape[2];
+    timestamps.push("Z: " + padTimestamp(getProgressLabel(zSlice, dims.shape[2], dims.spacing[2], spatialUnit)));
   } else if (recordingAxis === RecordingAxis.Y || viewMode === ViewMode.xz) {
-    timestamps.push("Y: " + padTimestamp(getProgressLabel(slice, dims.shape[3], dims.spacing[3], spatialUnit)));
+    const ySlice = slice.y * dims.shape[3];
+    timestamps.push("Y: " + padTimestamp(getProgressLabel(ySlice, dims.shape[3], dims.spacing[3], spatialUnit)));
   } else if (recordingAxis === RecordingAxis.X || viewMode === ViewMode.yz) {
-    timestamps.push("X: " + padTimestamp(getProgressLabel(slice, dims.shape[4], dims.spacing[4], spatialUnit)));
+    const xSlice = slice.x * dims.shape[4];
+    timestamps.push("X: " + padTimestamp(getProgressLabel(xSlice, dims.shape[4], dims.spacing[4], spatialUnit)));
   }
 
   return timestamps.join("\n");

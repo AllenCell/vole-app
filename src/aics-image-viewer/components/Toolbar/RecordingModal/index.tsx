@@ -65,11 +65,6 @@ const VIEW_MODE_TO_AXIS = {
   [ViewMode.xz]: "y" as VCAxisName,
   [ViewMode.yz]: "x" as VCAxisName,
 };
-const VIEW_MODE_TO_RECORDING_AXIS = {
-  [ViewMode.xy]: RecordingAxis.Z,
-  [ViewMode.xz]: RecordingAxis.Y,
-  [ViewMode.yz]: RecordingAxis.X,
-};
 const RECORDING_AXIS_TO_AXIS: Record<RecordingAxis, VCAxisName> = {
   [RecordingAxis.T]: "t" as VCAxisName,
   [RecordingAxis.X]: "x" as VCAxisName,
@@ -422,20 +417,13 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
           marginPx: 8,
           visible: showTimestamp,
           getText: (slice: number) => {
-            if (
-              (recordingAxis !== RecordingAxis.T && recordingMode !== RecordingMode.SCREENSHOT) ||
-              viewMode === ViewMode.threeD
-            ) {
-              // Slice is a spatial step and can be used directly, or we're in
-              // 3D mode anyways and spatial axes are not shown
-              return getVolumeTimestamp(volume, recordingAxis, viewMode, slice);
-            } else {
-              // Slice is a timestep but we are in an axis view, derive
-              // spatial slice
-              const numSteps = getTotalSteps(multiscaleDims, scaleLevelIndex, VIEW_MODE_TO_RECORDING_AXIS[viewMode]);
-              const spatialSliceNormalized = useViewerState.getState().slice[VIEW_MODE_TO_AXIS[viewMode]];
-              return getVolumeTimestamp(volume, recordingAxis, viewMode, Math.round(numSteps * spatialSliceNormalized));
+            let allSlices = useViewerState.getState().slice;
+            if (recordingAxis !== RecordingAxis.T && recordingMode !== RecordingMode.SCREENSHOT) {
+              // slice is a spatial slice and is updating, normalize it to [0,
+              // 1] range
+              allSlices = { ...allSlices, [RECORDING_AXIS_TO_AXIS[recordingAxis]]: slice / totalSteps };
             }
+            return getVolumeTimestamp(volume, recordingAxis, viewMode, allSlices);
           },
         },
       },

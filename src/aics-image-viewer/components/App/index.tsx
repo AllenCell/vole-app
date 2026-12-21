@@ -1,6 +1,7 @@
 // 3rd Party Imports
 import { View3d } from "@aics/vole-core";
 import type { LoadSpec, RawArrayLoaderOptions, Volume } from "@aics/vole-core";
+import type { VolumeEvents } from "@aics/vole-core/es/types/Volume";
 import { Layout } from "antd";
 import { debounce, isEqual } from "lodash";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -160,12 +161,6 @@ const App: React.FC<AppProps> = (props) => {
   // messaging when App is used standalone.
   const [errorAlert, _showError] = useErrorAlert();
   const showError = props.showError ?? _showError;
-
-  useEffect(() => {
-    // Get notifications of loading errors which occur after the initial load, e.g. on time change or new channel load
-    view3d.setLoadErrorHandler((vol, e) => showError(e, vol));
-    return () => view3d.setLoadErrorHandler(undefined);
-  }, [view3d, showError]);
 
   const imageUrlRef = useRef<string | string[] | MultisceneUrls>("");
   const scenesRef = useRef<(string | string[])[] | [RawArrayLoaderOptions]>([]);
@@ -335,7 +330,7 @@ const App: React.FC<AppProps> = (props) => {
       // Note: updateLuts and updateActiveChannels are not called here because the
       // channelVersion bump (via onChannelDataLoaded) will trigger ChannelUpdater
       // effects that apply LUT/color settings and call updateLuts with the final state.
-      view3d.onVolumeData(image, [channelIndex]);
+      view3d.onVolumeData(image, channelIndex);
 
       if (image.channelNames[channelIndex] === maskChannelName) {
         view3d.setVolumeChannelAsMask(image, channelIndex);
@@ -373,6 +368,16 @@ const App: React.FC<AppProps> = (props) => {
     maskChannelName,
   });
   const { image, setTime, setScene, playControls } = volume;
+
+  useEffect(() => {
+    // Get notifications of loading errors which occur after the initial load, e.g. on time change or new channel load
+    if (image !== null) {
+      const handler = ({ error, volume }: VolumeEvents["loadError"]): void => showError(error, volume);
+      image.addEventListener("loadError", handler);
+      return () => image.removeEventListener("loadError", handler);
+    }
+    return undefined;
+  }, [image, showError]);
 
   const hasRawImage = !!(props.rawData && props.rawDims);
   const numScenes = hasRawImage ? 1 : ((props.imageUrl as MultisceneUrls).scenes?.length ?? 1);
@@ -567,7 +572,7 @@ const App: React.FC<AppProps> = (props) => {
             visibleControls={visibleControls}
             collapsed={controlPanelClosed}
             // image state
-            imageName={image?.name}
+            imageName={image?.imageInfo.name}
             hasImage={!!image}
             channelDataChannels={image?.channels}
             channelGroupedByType={volume.channelGroupedByType}

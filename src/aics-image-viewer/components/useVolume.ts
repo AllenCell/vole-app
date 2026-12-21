@@ -1,12 +1,6 @@
-import {
-  LoadSpec,
-  type RawArrayLoaderOptions,
-  type View3d,
-  type Volume,
-  VolumeLoaderContext,
-} from "@aics/vole-core";
+import { LoadSpec, type RawArrayLoaderOptions, type View3d, type Volume, VolumeLoaderContext } from "@aics/vole-core";
+import type { VolumeEvents } from "@aics/vole-core/es/types/Volume";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Box3, Vector3 } from "three";
 
 import {
   AXIS_TO_LOADER_PRIORITY,
@@ -90,6 +84,18 @@ const useEffectEventRef = <T extends (...args: any[]) => void>(callback: T | und
   const callbackRef = useRef<T | undefined>(callback);
   callbackRef.current = callback;
   return useCallback(((...args): void => callbackRef.current?.(...args)) as T, [callbackRef]);
+};
+
+const useVolumeChannelLoadEffect = (
+  image: Volume | null,
+  effect: (image: Volume, channelIndex: number) => void
+): void => {
+  useEffect(() => {
+    if (image === null) return;
+    const fn = ({ channelIndex }: VolumeEvents["loadChannel"]): void => effect(image, channelIndex);
+    image.addEventListener("loadChannel", fn);
+    return () => image.removeEventListener("loadChannel", fn);
+  }, [image, effect]);
 };
 
 /**
@@ -234,6 +240,7 @@ const useVolume = (
 
   const onChannelDataLoaded = useCallback(
     (aimg: Volume, channelIndex: number): void => {
+      console.log("channel load", channelIndex);
       // let the hook caller know that this channel has loaded
       const isInitialLoad = channelVersionsRef.current[channelIndex] === CHANNEL_INITIAL_LOAD;
       onChannelLoadedRef(aimg, channelIndex, isInitialLoad);
@@ -250,6 +257,8 @@ const useVolume = (
     },
     [channelVersionsRef, onChannelLoadedRef, playControls, setChannelVersions]
   );
+
+  useVolumeChannelLoadEffect(image, onChannelDataLoaded);
 
   const setChannelStateForNewImage = useCallback(
     (channelNames: string[]): ChannelState[] => {
@@ -276,7 +285,7 @@ const useVolume = (
       const loadSpec = new LoadSpec();
       loadSpec.time = time;
 
-      const aimg = await sceneLoader.createVolume(scene, loadSpec, onChannelDataLoaded).catch(onError);
+      const aimg = await sceneLoader.createVolume(scene).catch(onError);
 
       const channelNames = aimg.imageInfo.channelNames;
       const newChannelSettings = setChannelStateForNewImage(channelNames);
@@ -333,7 +342,7 @@ const useVolume = (
       // (We don't do this for ZX and YZ modes because we assume that the data won't be chunked along the
       // X or Y axes in ways that would improve loading resolution, and we load the full 3D volume instead.)
       if (viewMode === ViewMode.xy) {
-        requiredLoadSpec.subregion = new Box3(new Vector3(0, 0, slice.z), new Vector3(1, 1, slice.z));
+        requiredLoadSpec.subregion = { min: [0, 0, slice.z], max: [1, 1, slice.z] };
       }
 
       // initiate loading only after setting up new channel settings,
@@ -347,7 +356,6 @@ const useVolume = (
     onError,
     onCreateImageRef,
     onChangeSceneRef,
-    onChannelLoadedRef,
     channelVersionsRef,
     setChannelVersions,
     playControls,

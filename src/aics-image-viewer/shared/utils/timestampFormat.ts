@@ -1,7 +1,10 @@
 /**
- * Copied from @aics/vole-core:
+ * Adapted from @aics/vole-core:
  *  - https://github.com/AllenCell/vole-core/blob/main/src/constants/time.ts
  *  - https://github.com/AllenCell/vole-core/blob/main/src/utils/num_utils.ts
+ *
+ * Changes were made to how timestamps + spatial axis values without time-based
+ * units (referred to as "progress" values) are formatted.
  */
 
 export const enum TimeUnit {
@@ -266,4 +269,26 @@ export function getProgressLabel(index: number, totalIndices: number, increment:
   }
 
   return formatProgress(index, totalIndices - 1, increment, unit);
+}
+
+/** Space the width of one digit (0-9) */
+const FIGURE_SPACE_UNICODE = "\u2007";
+
+/**
+ * Pads the numerator of a timestamp or progress label (see {@link getTimestamp}
+ * and {@link getProgressLabel}) with figure spaces so the numerator has the
+ * same width as the denominator.
+ *
+ * A figure space is whitespace the width of a single numeric digit. This
+ * prevents shifting of surrounding elements when the numerator changes length.
+ */
+export function padTimestamp(timestamp: string): string {
+  // {current} / {total} {unit}
+  const [current, totalAndUnit] = timestamp.split(" / ");
+  const [total] = totalAndUnit.split(" ");
+  const currentLength = current.length;
+  const totalLength = total.length;
+  const paddingCount = Math.max(totalLength - currentLength, 0);
+
+  return FIGURE_SPACE_UNICODE.repeat(paddingCount) + timestamp;
 }

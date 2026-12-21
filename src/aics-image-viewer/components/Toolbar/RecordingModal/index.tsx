@@ -413,10 +413,11 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
       overlay: {
         timestamp: {
           fontSizePx: 16,
+          fontFamily: '"Open Sans", Lato, sans-serif',
           marginPx: 8,
           visible: true,
           getText: (step: number) => {
-            return getVolumeTimestamp(volume, recordingAxis, step);
+            return getVolumeTimestamp(volume, recordingAxis, viewMode, step);
           },
         },
       },

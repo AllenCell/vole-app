@@ -3,8 +3,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { Crop } from "react-image-crop";
 
 import { clamp } from "../../../shared/utils/math";
-import { getProgressLabel, getTimestamp } from "../../../shared/utils/timestampFormat";
+import { getProgressLabel, getTimestamp, padTimestamp } from "../../../shared/utils/timestampFormat";
 import { RecordingAxis, VideoQuality } from "./types";
+
+import { ViewMode } from "../../../..";
 
 export function getFrameCount(min: number, max: number, frameIncrement: number): number {
   return Math.max(Math.ceil(((max ?? 1) - min + 1) / frameIncrement), 1);
@@ -336,26 +338,32 @@ export function getTotalSteps(
   return multiscaleDims?.[scaleLevelIndex]?.shape?.[RECORDING_AXIS_TO_DIM_INDEX[recordingAxis]] ?? 0;
 }
 
-export function getVolumeTimestamp(volume: Volume, recordingAxis: RecordingAxis, step: number): string {
+export function getVolumeTimestamp(
+  volume: Volume,
+  recordingAxis: RecordingAxis,
+  viewMode: ViewMode,
+  step: number
+): string {
   const timestamps: string[] = [];
   // T timestamp
   const { times, timeScale, timeUnit } = volume.imageInfo;
-  if (times <= 1 && timeScale === 0 && timeUnit === "") {
+  if (times >= 1 && timeScale !== 0) {
     const currentTime = volume.loadSpec.time;
-    timestamps.push("T: " + getTimestamp(currentTime, times, timeScale, timeUnit));
+    timestamps.push("T: " + padTimestamp(getTimestamp(currentTime, times, timeScale, timeUnit)));
   }
 
   // Spatial axes
   const { multiscaleLevel, multiscaleLevelDims } = volume.imageInfo.imageInfo;
   const { spatialUnit } = volume.imageInfo;
   const dims = multiscaleLevelDims[multiscaleLevel];
-  if (recordingAxis === RecordingAxis.Z) {
-    timestamps.push("Z: " + getProgressLabel(step, dims.shape[2], dims.spacing[2], spatialUnit));
-  } else if (recordingAxis === RecordingAxis.Y) {
-    timestamps.push("Y: " + getProgressLabel(step, dims.shape[3], dims.spacing[3], spatialUnit));
-  } else if (recordingAxis === RecordingAxis.X) {
-    timestamps.push("X: " + getProgressLabel(step, dims.shape[4], dims.spacing[4], spatialUnit));
+  if (recordingAxis === RecordingAxis.Z || viewMode === ViewMode.xy) {
+    timestamps.push("Z: " + padTimestamp(getProgressLabel(step, dims.shape[2], dims.spacing[2], spatialUnit)));
+  } else if (recordingAxis === RecordingAxis.Y || viewMode === ViewMode.xz) {
+    timestamps.push("Y: " + padTimestamp(getProgressLabel(step, dims.shape[3], dims.spacing[3], spatialUnit)));
+  } else if (recordingAxis === RecordingAxis.X || viewMode === ViewMode.yz) {
+    timestamps.push("X: " + padTimestamp(getProgressLabel(step, dims.shape[4], dims.spacing[4], spatialUnit)));
   }
 
+  console.log("Timestamps:", timestamps);
   return timestamps.join("\n");
 }

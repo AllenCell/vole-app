@@ -15,6 +15,7 @@ export type CanvasOverlayOptions = {
       visible: boolean;
       getText: (frame: number) => string;
       fontSizePx: number;
+      fontFamily: string;
       marginPx: number;
     };
   };
@@ -47,7 +48,7 @@ export default class CanvasOverlayRenderer {
     // Draw timestamp text
     const text = this.options.overlay.timestamp.getText(frame);
     const fontSize = this.options.overlay.timestamp.fontSizePx;
-    ctx.font = `${fontSize}px sans-serif`;
+    ctx.font = `${fontSize}px ${this.options.overlay.timestamp.fontFamily}`;
     ctx.textAlign = "right";
     ctx.textBaseline = "top";
     ctx.fillStyle = "white";

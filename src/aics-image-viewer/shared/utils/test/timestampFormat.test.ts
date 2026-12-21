@@ -152,7 +152,7 @@ describe("getProgressLabel", () => {
     expect(getProgressLabel(10, 501, 0.001, "um")).toBe("0.010 / 0.500 um");
   });
 
-  it("shows additional decimal places for unit scales where second digit is non-zero", () => {
+  it("shows additional decimal places when rounded unit scale has two significant digits", () => {
     // additional decimal not shown
     expect(getProgressLabel(0, 1001, 1, "um")).toBe("0 / 1000 um");
     expect(getProgressLabel(1, 1001, 1, "um")).toBe("1 / 1000 um");
@@ -186,7 +186,7 @@ describe("getProgressLabel", () => {
     expect(getProgressLabel(251, 1001, 2.1, "um")).toBe("527.1 / 2100.0 um");
   });
 
-  it("shows additional decimal places for sci notation", () => {
+  it("shows additional decimal places for scientific notation when rounded unit scale has two significant digits", () => {
     // additional decimal not shown
     expect(getProgressLabel(0, 1001, 100.00000001, "um")).toBe("0.000 / 1.000 ×10⁵ um");
     expect(getProgressLabel(1, 1001, 100.00000001, "um")).toBe("0.001 / 1.000 ×10⁵ um");

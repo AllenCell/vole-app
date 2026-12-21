@@ -416,12 +416,13 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
           fontFamily: '"Open Sans", Lato, sans-serif',
           marginPx: 8,
           visible: showTimestamp,
-          getText: (slice: number) => {
+          getText: (currSlice: number) => {
             let allSlices = useViewerState.getState().slice;
             if (recordingAxis !== RecordingAxis.T && recordingMode !== RecordingMode.SCREENSHOT) {
-              // slice is a spatial slice and is updating, normalize it to [0,
-              // 1] range
-              allSlices = { ...allSlices, [RECORDING_AXIS_TO_AXIS[recordingAxis]]: slice / totalSteps };
+              // currSlice param is spatial. Normalize to [0, 1] range and
+              // apply, since useViewerState.slice does not update during
+              // recording.
+              allSlices = { ...allSlices, [RECORDING_AXIS_TO_AXIS[recordingAxis]]: currSlice / totalSteps };
             }
             return getVolumeTimestamp(volume, recordingAxis, viewMode, allSlices);
           },

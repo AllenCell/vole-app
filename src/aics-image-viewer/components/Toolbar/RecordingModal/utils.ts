@@ -353,17 +353,18 @@ export function getVolumeTimestamp(
   }
 
   // Spatial axes
+  // TODO: Show all axes when in the future triple-slice mode?
   const { multiscaleLevel, multiscaleLevelDims } = volume.imageInfo.imageInfo;
   const { spatialUnit } = volume.imageInfo;
   const dims = multiscaleLevelDims[multiscaleLevel];
   if (recordingAxis === RecordingAxis.Z || viewMode === ViewMode.xy) {
-    const zSlice = slice.z * dims.shape[2];
+    const zSlice = Math.round(slice.z * dims.shape[2]);
     timestamps.push("Z: " + padTimestamp(getProgressLabel(zSlice, dims.shape[2], dims.spacing[2], spatialUnit)));
   } else if (recordingAxis === RecordingAxis.Y || viewMode === ViewMode.xz) {
-    const ySlice = slice.y * dims.shape[3];
+    const ySlice = Math.round(slice.y * dims.shape[3]);
     timestamps.push("Y: " + padTimestamp(getProgressLabel(ySlice, dims.shape[3], dims.spacing[3], spatialUnit)));
   } else if (recordingAxis === RecordingAxis.X || viewMode === ViewMode.yz) {
-    const xSlice = slice.x * dims.shape[4];
+    const xSlice = Math.round(slice.x * dims.shape[4]);
     timestamps.push("X: " + padTimestamp(getProgressLabel(xSlice, dims.shape[4], dims.spacing[4], spatialUnit)));
   }
 

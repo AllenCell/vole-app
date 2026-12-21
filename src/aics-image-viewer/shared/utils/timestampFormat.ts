@@ -37,7 +37,7 @@ const recognizedTimeUnits: Record<TimeUnit, Set<string>> = {
 export function parseTimeUnit(unit: string): TimeUnit | undefined {
   for (const [timeUnit, recognizedUnits] of Object.entries(recognizedTimeUnits)) {
     if (recognizedUnits.has(unit)) {
-      return Number.parseInt(timeUnit, 10) as unknown as TimeUnit;
+      return Number.parseInt(timeUnit, 10) as TimeUnit;
     }
   }
   return undefined;

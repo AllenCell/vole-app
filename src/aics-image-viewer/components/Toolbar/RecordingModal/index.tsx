@@ -18,6 +18,7 @@ import {
   getExportDimensions,
   getFrameCount,
   getTotalSteps,
+  getVolumeTimestamp,
   useCrop,
   useViewportDimensions,
 } from "./utils";
@@ -132,13 +133,14 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
   });
   const [dimensionsInput, setDimensionsInput] = useState<[number, number]>(viewportDimensions);
   const [aspectRatio, setAspectRatio] = useState<number | null>(1);
+  const [showTimestamp, setShowTimestamp] = useState(true);
   const exportDimensions = useMemo(
     () => getExportDimensions(dimensionsInput, recordingMode === RecordingMode.VIDEO_MP4),
     [dimensionsInput, recordingMode]
   );
   const [percentCrop, setPercentCrop] = useCrop(
     viewportDimensions,
-    exportDimensions,
+    dimensionsInput,
     setDimensionsInput,
     aspectRatio,
     isRecording
@@ -408,6 +410,24 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
         offsetPx: canvasOffsetPx,
         dimensionsPx: exportDimensions,
       },
+      overlay: {
+        timestamp: {
+          fontSizePx: 16,
+          fontFamily: '"Open Sans", Lato, sans-serif',
+          marginPx: 8,
+          visible: showTimestamp,
+          getText: (currSlice: number) => {
+            let allSlices = useViewerState.getState().slice;
+            if (recordingAxis !== RecordingAxis.T && recordingMode !== RecordingMode.SCREENSHOT) {
+              // currSlice param is spatial. Normalize to [0, 1] range and
+              // apply, since useViewerState.slice does not update during
+              // recording.
+              allSlices = { ...allSlices, [RECORDING_AXIS_TO_AXIS[recordingAxis]]: currSlice / totalSteps };
+            }
+            return getVolumeTimestamp(volume, recordingAxis, viewMode, allSlices);
+          },
+        },
+      },
     });
 
     const options: Partial<RecordingOptions> = {
@@ -608,6 +628,8 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
               view3d={props.view3d}
               isRecording={isRecording}
               settingsIndentPx={RECORDING_CARD_SETTINGS_INDENT_PX}
+              showTimestamp={showTimestamp}
+              setShowTimestamp={setShowTimestamp}
               dimensions={dimensionsInput}
               setDimensions={setDimensionsInput}
               exportDimensions={exportDimensions}

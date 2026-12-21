@@ -1,8 +1,11 @@
-import type { View3d, VolumeDims } from "@aics/vole-core";
+import type { View3d, Volume, VolumeDims } from "@aics/vole-core";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Crop } from "react-image-crop";
 
+import type { XYZ } from "../../../shared/types";
 import { clamp } from "../../../shared/utils/math";
+import { getProgressLabel, getTimestamp, padTimestamp } from "../../../shared/utils/timestampFormat";
+import { ViewMode } from "../../../state/types";
 import { RecordingAxis, VideoQuality } from "./types";
 
 export function getFrameCount(min: number, max: number, frameIncrement: number): number {
@@ -333,4 +336,37 @@ export function getTotalSteps(
   recordingAxis: RecordingAxis
 ): number {
   return multiscaleDims?.[scaleLevelIndex]?.shape?.[RECORDING_AXIS_TO_DIM_INDEX[recordingAxis]] ?? 0;
+}
+
+export function getVolumeTimestamp(
+  volume: Volume,
+  recordingAxis: RecordingAxis,
+  viewMode: ViewMode,
+  slice: XYZ<number>
+): string {
+  const timestamps: string[] = [];
+  // T timestamp
+  const { times, timeScale, timeUnit } = volume.imageInfo;
+  if (times > 1 && timeScale !== 0) {
+    const currentTime = volume.loadSpec.time;
+    timestamps.push("T: " + padTimestamp(getTimestamp(currentTime, times, timeScale, timeUnit)));
+  }
+
+  // Spatial axes
+  // TODO: Show all axes when in the future triple-slice mode?
+  const { multiscaleLevel, multiscaleLevelDims } = volume.imageInfo.imageInfo;
+  const { spatialUnit } = volume.imageInfo;
+  const dims = multiscaleLevelDims[multiscaleLevel];
+  if (recordingAxis === RecordingAxis.Z || viewMode === ViewMode.xy) {
+    const zSlice = Math.round(slice.z * dims.shape[2]);
+    timestamps.push("Z: " + padTimestamp(getProgressLabel(zSlice, dims.shape[2], dims.spacing[2], spatialUnit)));
+  } else if (recordingAxis === RecordingAxis.Y || viewMode === ViewMode.xz) {
+    const ySlice = Math.round(slice.y * dims.shape[3]);
+    timestamps.push("Y: " + padTimestamp(getProgressLabel(ySlice, dims.shape[3], dims.spacing[3], spatialUnit)));
+  } else if (recordingAxis === RecordingAxis.X || viewMode === ViewMode.yz) {
+    const xSlice = Math.round(slice.x * dims.shape[4]);
+    timestamps.push("X: " + padTimestamp(getProgressLabel(xSlice, dims.shape[4], dims.spacing[4], spatialUnit)));
+  }
+
+  return timestamps.join("\n");
 }

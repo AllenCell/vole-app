@@ -1,25 +1,4 @@
-export type CanvasOverlayOptions = {
-  source: {
-    setFrame: (frame: number) => Promise<void>;
-    getCanvas: () => HTMLCanvasElement;
-    /** Dimensions of the area to sample from in the source canvas, in pixels.*/
-    dimensionsPx: [number, number];
-    /**
-     * Offset of the area to sample from in the source canvas, in pixels, from
-     * the top left corner.
-     */
-    offsetPx: [number, number];
-  };
-  overlay: {
-    timestamp: {
-      visible: boolean;
-      getText: (frame: number) => string;
-      fontSizePx: number;
-      fontFamily: string;
-      marginPx: number;
-    };
-  };
-};
+import type { RecordingOverlayOptions } from "./types";
 
 /**
  * Composites a source canvas to an offscreen canvas so that additional overlays
@@ -28,7 +7,7 @@ export type CanvasOverlayOptions = {
 export default class CanvasOverlayRenderer {
   private offscreenCanvas: OffscreenCanvas;
 
-  constructor(private options: CanvasOverlayOptions) {
+  constructor(private options: RecordingOverlayOptions) {
     this.offscreenCanvas = new OffscreenCanvas(options.source.dimensionsPx[0], options.source.dimensionsPx[1]);
 
     this.setFrame = this.setFrame.bind(this);

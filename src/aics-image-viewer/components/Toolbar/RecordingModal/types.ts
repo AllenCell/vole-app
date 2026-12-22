@@ -22,3 +22,28 @@ export const enum RecordingAxis {
   Z,
   // TODO: Turntable rotation
 }
+
+export type TimestampOverlayOptions = {
+  visible: boolean;
+  getText: (step: number) => string;
+  fontSizePx: number;
+  fontFamily: string;
+  marginPx: number;
+};
+
+export type RecordingOverlayOptions = {
+  source: {
+    setFrame: (frame: number) => Promise<void>;
+    getCanvas: () => HTMLCanvasElement;
+    /** Dimensions of the area to sample from in the source canvas, in pixels.*/
+    dimensionsPx: [number, number];
+    /**
+     * Offset of the area to sample from in the source canvas, in pixels, from
+     * the top left corner.
+     */
+    offsetPx: [number, number];
+  };
+  overlay: {
+    timestamp: TimestampOverlayOptions;
+  };
+};

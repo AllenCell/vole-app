@@ -9,7 +9,7 @@ import type PlayControls from "../../../shared/utils/playControls";
 import { select, useViewerState } from "../../../state/store";
 import { ViewMode } from "../../../state/types";
 import { FlexColumnAlignCenter, FlexRowAlignCenter } from "../../shared/utils";
-import { RangeMode, RecordingAxis, RecordingMode, VideoQuality } from "./types";
+import { RangeMode, RecordingAxis, RecordingMode, type RecordingOverlayOptions, VideoQuality } from "./types";
 import {
   getApproximateVideoFilesizeMb,
   getCanvasDimensions,
@@ -180,6 +180,30 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
   //// Video settings
   const [fps, setFps] = useState(12);
   const [videoQuality, setVideoQuality] = useState(VideoQuality.MEDIUM);
+
+  //// Overlay config
+  const [fontSizeMultiplier, _setFontSizeMultiplier] = useState(0.001);
+  const overlayOptions: RecordingOverlayOptions["overlay"] = useMemo(() => {
+    const maxDim = Math.max(exportDimensions[0], exportDimensions[1]);
+    return {
+      timestamp: {
+        fontSizePx: 16 * maxDim * fontSizeMultiplier,
+        fontFamily: '"Open Sans", Lato, sans-serif',
+        marginPx: 8 * maxDim * fontSizeMultiplier,
+        visible: showTimestamp,
+        getText: (currSlice: number) => {
+          let allSlices = useViewerState.getState().slice;
+          if (recordingAxis !== RecordingAxis.T && recordingMode !== RecordingMode.SCREENSHOT) {
+            // currSlice param is spatial. Normalize to [0, 1] range and
+            // apply, since useViewerState.slice does not update during
+            // recording.
+            allSlices = { ...allSlices, [RECORDING_AXIS_TO_AXIS[recordingAxis]]: currSlice / totalSteps };
+          }
+          return getVolumeTimestamp(volume, recordingAxis, viewMode, allSlices);
+        },
+      },
+    };
+  }, [showTimestamp, recordingAxis, recordingMode, totalSteps, volume, viewMode, exportDimensions, fontSizeMultiplier]);
 
   //////////////////////////////////////////////////////////
   //// MARK: State Handlers
@@ -410,24 +434,7 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
         offsetPx: canvasOffsetPx,
         dimensionsPx: exportDimensions,
       },
-      overlay: {
-        timestamp: {
-          fontSizePx: 16,
-          fontFamily: '"Open Sans", Lato, sans-serif',
-          marginPx: 8,
-          visible: showTimestamp,
-          getText: (currSlice: number) => {
-            let allSlices = useViewerState.getState().slice;
-            if (recordingAxis !== RecordingAxis.T && recordingMode !== RecordingMode.SCREENSHOT) {
-              // currSlice param is spatial. Normalize to [0, 1] range and
-              // apply, since useViewerState.slice does not update during
-              // recording.
-              allSlices = { ...allSlices, [RECORDING_AXIS_TO_AXIS[recordingAxis]]: currSlice / totalSteps };
-            }
-            return getVolumeTimestamp(volume, recordingAxis, viewMode, allSlices);
-          },
-        },
-      },
+      overlay: overlayOptions,
     });
 
     const options: Partial<RecordingOptions> = {
@@ -713,6 +720,7 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
               percentCrop={percentCrop}
               setPercentCrop={setPercentCrop}
               aspectRatio={aspectRatio}
+              overlayOptions={overlayOptions}
             />
           </div>
         </div>

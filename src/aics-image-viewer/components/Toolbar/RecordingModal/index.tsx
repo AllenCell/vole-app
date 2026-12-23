@@ -182,16 +182,16 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
   const [videoQuality, setVideoQuality] = useState(VideoQuality.MEDIUM);
 
   //// Overlay config
-  const [fontSizeMultiplier, _setFontSizeMultiplier] = useState(0.001);
   const [timestampText, setTimestampText] = useState("");
 
   const overlayOptions: RecordingOverlayOptions["overlay"] = useMemo(() => {
+    // Scale text by the dimension size; at 1000px, the font size will be 16px.
     const maxDim = Math.max(exportDimensions[0], exportDimensions[1]);
     return {
       timestamp: {
-        fontSizePx: 16 * maxDim * fontSizeMultiplier,
+        fontSizePx: 16 * maxDim * 0.001,
         fontFamily: '"Open Sans", Lato, sans-serif',
-        marginPx: 8 * maxDim * fontSizeMultiplier,
+        marginPx: 8 * maxDim * 0.001,
         visible: showTimestamp,
         getText: (currSlice: number) => {
           let allSlices = useViewerState.getState().slice;
@@ -207,7 +207,7 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
         },
       },
     };
-  }, [showTimestamp, recordingAxis, recordingMode, totalSteps, volume, viewMode, exportDimensions, fontSizeMultiplier]);
+  }, [showTimestamp, recordingAxis, recordingMode, totalSteps, volume, viewMode, exportDimensions]);
 
   //////////////////////////////////////////////////////////
   //// MARK: State Handlers

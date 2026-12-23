@@ -62,14 +62,22 @@ export default function RecordingCropPreview(props: RecordingCropPreviewProps): 
 
   const textScale = (imageDimensions[0] * props.percentCrop.width) / 100 / props.cropDimensionsPx[0];
   const timestampElement = (
-    <div style={{ position: "absolute", top: 0, right: 0 }}>
+    <div
+      style={{
+        position: "absolute",
+        top: 0,
+        right: 0,
+        pointerEvents: "none",
+        visibility: overlayOptions.timestamp.visible ? "visible" : "hidden",
+      }}
+    >
       <p
         style={{
           // TODO: scale these by onscreen dimensions
           fontSize: `${overlayOptions.timestamp.fontSizePx * textScale}px`,
           fontFamily: overlayOptions.timestamp.fontFamily,
           margin: `${overlayOptions.timestamp.marginPx * textScale}px`,
-          userSelect: "none",
+          whiteSpace: "nowrap",
         }}
       >
         {props.timestampText}

@@ -16,6 +16,7 @@ type RecordingCropPreviewProps = {
   setPercentCrop: (crop: Crop) => void;
   aspectRatio: number | null;
   overlayOptions: RecordingOverlayOptions["overlay"];
+  timestampText: string;
 };
 
 export default function RecordingCropPreview(props: RecordingCropPreviewProps): ReactElement {
@@ -71,7 +72,7 @@ export default function RecordingCropPreview(props: RecordingCropPreviewProps): 
           userSelect: "none",
         }}
       >
-        {overlayOptions.timestamp.getText(0)}
+        {props.timestampText}
       </p>
     </div>
   );

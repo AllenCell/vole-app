@@ -183,6 +183,8 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
 
   //// Overlay config
   const [fontSizeMultiplier, _setFontSizeMultiplier] = useState(0.001);
+  const [timestampText, setTimestampText] = useState("");
+
   const overlayOptions: RecordingOverlayOptions["overlay"] = useMemo(() => {
     const maxDim = Math.max(exportDimensions[0], exportDimensions[1]);
     return {
@@ -199,7 +201,9 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
             // recording.
             allSlices = { ...allSlices, [RECORDING_AXIS_TO_AXIS[recordingAxis]]: currSlice / totalSteps };
           }
-          return getVolumeTimestamp(volume, recordingAxis, viewMode, allSlices);
+          const timestamp = getVolumeTimestamp(volume, recordingAxis, viewMode, allSlices);
+          setTimestampText(timestamp);
+          return timestamp;
         },
       },
     };
@@ -208,6 +212,14 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
   //////////////////////////////////////////////////////////
   //// MARK: State Handlers
   //////////////////////////////////////////////////////////
+
+  useEffect(() => {
+    // Update timestamp text whenever the modal is open and not recording;
+    // during recording it is updated by the overlay getText callback.
+    if (!isRecording && isModalOpen) {
+      setTimestampText(getVolumeTimestamp(volume, recordingAxis, viewMode, useViewerState.getState().slice));
+    }
+  }, [isRecording, isModalOpen, volume, recordingAxis, viewMode]);
 
   // Bound max and min by the total number of steps, only when the modal is
   // open. This prevents the bounds from changing unexpectedly if the user
@@ -721,6 +733,7 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
               setPercentCrop={setPercentCrop}
               aspectRatio={aspectRatio}
               overlayOptions={overlayOptions}
+              timestampText={timestampText}
             />
           </div>
         </div>

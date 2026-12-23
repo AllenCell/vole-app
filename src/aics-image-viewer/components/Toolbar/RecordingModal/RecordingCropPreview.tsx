@@ -27,12 +27,13 @@ export default function RecordingCropPreview(props: RecordingCropPreviewProps): 
   const [currentCrop, setCurrentCrop] = useState(props.percentCrop);
   const crop = isDragging ? currentCrop : props.percentCrop;
 
+  // Onscreen image dimensions, used to scale overlay text
   const [imageDimensions, setImageDimensions] = useState([1, 1]);
   const imageRef = useRef<HTMLImageElement | null>(null);
 
   useEffect(() => {
-    const observer = new ResizeObserver((size) => {
-      size.forEach((entry) => {
+    const observer = new ResizeObserver((entries) => {
+      entries.forEach((entry) => {
         if (entry.target === imageRef.current) {
           const { width, height } = entry.contentRect;
           setImageDimensions([width, height]);
@@ -60,28 +61,39 @@ export default function RecordingCropPreview(props: RecordingCropPreviewProps): 
     setPercentCrop(percentCrop);
   };
 
-  const textScale = (imageDimensions[0] * props.percentCrop.width) / 100 / props.cropDimensionsPx[0];
+  // Scale based on the largest dimension of the image
+  const textScale =
+    imageDimensions[0] > imageDimensions[1]
+      ? (imageDimensions[0] * props.percentCrop.width) / 100 / props.cropDimensionsPx[0]
+      : (imageDimensions[1] * props.percentCrop.height) / 100 / props.cropDimensionsPx[1];
   const timestampElement = (
     <div
       style={{
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "flex-end",
         position: "absolute",
+        gap: 0,
         top: 0,
         right: 0,
         pointerEvents: "none",
         visibility: overlayOptions.timestamp.visible ? "visible" : "hidden",
+        margin: `${overlayOptions.timestamp.marginPx * textScale}px`,
       }}
     >
-      <p
-        style={{
-          // TODO: scale these by onscreen dimensions
-          fontSize: `${overlayOptions.timestamp.fontSizePx * textScale}px`,
-          fontFamily: overlayOptions.timestamp.fontFamily,
-          margin: `${overlayOptions.timestamp.marginPx * textScale}px`,
-          whiteSpace: "nowrap",
-        }}
-      >
-        {props.timestampText}
-      </p>
+      {props.timestampText.split("\n").map((line, index) => (
+        <p
+          key={index}
+          style={{
+            margin: 0,
+            fontSize: `${overlayOptions.timestamp.fontSizePx * textScale}px`,
+            fontFamily: overlayOptions.timestamp.fontFamily,
+            whiteSpace: "nowrap",
+          }}
+        >
+          {line}
+        </p>
+      ))}
     </div>
   );
 
@@ -96,9 +108,7 @@ export default function RecordingCropPreview(props: RecordingCropPreviewProps): 
         style={{ objectFit: "contain" }}
         keepSelection={true}
         disabled={isRecording}
-        renderSelectionAddon={() => {
-          return timestampElement;
-        }}
+        renderSelectionAddon={() => timestampElement}
       >
         <img className={styles.cropImage} src={props.image} alt="Crop preview" ref={imageRef} />
       </ReactCrop>

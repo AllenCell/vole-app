@@ -88,6 +88,7 @@ export default function RecordingCropPreview(props: RecordingCropPreviewProps): 
             margin: 0,
             fontSize: `${overlayOptions.timestamp.fontSizePx * textScale}px`,
             fontFamily: overlayOptions.timestamp.fontFamily,
+            color: "#ffffff",
             whiteSpace: "nowrap",
           }}
         >

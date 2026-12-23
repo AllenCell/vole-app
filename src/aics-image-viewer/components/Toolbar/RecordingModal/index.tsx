@@ -220,7 +220,7 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
     if (!isRecording && isModalOpen) {
       setTimestampText(getVolumeTimestamp(volume, recordingAxis, viewMode, useViewerState.getState().slice));
     }
-  }, [isRecording, isModalOpen, volume, recordingAxis, viewMode]);
+  }, [isRecording, isModalOpen, volume, recordingAxis, viewMode, multiscaleIndex]);
 
   // Bound max and min by the total number of steps, only when the modal is
   // open. This prevents the bounds from changing unexpectedly if the user

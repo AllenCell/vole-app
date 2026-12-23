@@ -187,11 +187,12 @@ export default function RecordingModal(props: RecordingModalProps): ReactElement
   const overlayOptions: RecordingOverlayOptions["overlay"] = useMemo(() => {
     // Scale text by the dimension size; at 1000px, the font size will be 16px.
     const maxDim = Math.max(exportDimensions[0], exportDimensions[1]);
+    const fontScale = maxDim / 1000;
     return {
       timestamp: {
-        fontSizePx: 16 * maxDim * 0.001,
+        fontSizePx: 16 * fontScale,
         fontFamily: '"Open Sans", Lato, sans-serif',
-        marginPx: 8 * maxDim * 0.001,
+        marginPx: 8 * fontScale,
         visible: showTimestamp,
         getText: (currSlice: number) => {
           let allSlices = useViewerState.getState().slice;

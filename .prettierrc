@@ -6,7 +6,7 @@
   "tabWidth": 2,
   "importOrder": [
     "^\\.{1,2}/(?!(?:.*/)?[A-Z][^/]*((.js)|(/index.js))$).+\\.js$",
-    "^[./].*/[\\w]*((.js)|(/index.js))?$",
+    "^[./].*/[\\w]*\\.js?$",
     "^[./].*/[\\w_\\-?]*[.][\\w._\\-?]*$"
   ],
   "importOrderSeparation": true,

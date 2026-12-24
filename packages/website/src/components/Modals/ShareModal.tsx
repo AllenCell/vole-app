@@ -6,14 +6,14 @@ import styled from "styled-components";
 import { useShallow } from "zustand/shallow";
 
 // TODO should these items be exported at the top level to get rid of these lengthy import paths?
-import type { MultisceneUrls } from "../../../../app/src/components/App/types";
-import { FlexRow } from "../../../../app/src/components/shared/utils";
-import { channelStatesToSnapshot, paramsToViewerMessage } from "../../../../app/src/shared/utils/parseSnapshot";
-import { getDefaultBaseUrl, getShareLink } from "../../../../app/src/shared/utils/sharing";
-import { readStoredMetadata } from "../../../../app/src/shared/utils/storage";
-import { viewerStateToSnapshot } from "../../../../app/src/state/serialize";
-import { selectViewerSettings, useViewerState, type ViewerStore } from "../../../../app/src/state/store";
-import type { AppDataProps } from "../../types";
+import type { MultisceneUrls } from "../../../../app/src/components/App/types.js";
+import { FlexRow } from "../../../../app/src/components/shared/utils.js";
+import { channelStatesToSnapshot, paramsToViewerMessage } from "../../../../app/src/shared/utils/parseSnapshot.js";
+import { getDefaultBaseUrl, getShareLink } from "../../../../app/src/shared/utils/sharing.js";
+import { readStoredMetadata } from "../../../../app/src/shared/utils/storage.js";
+import { viewerStateToSnapshot } from "../../../../app/src/state/serialize.js";
+import { selectViewerSettings, useViewerState, type ViewerStore } from "../../../../app/src/state/store.js";
+import type { AppDataProps } from "../../types.js";
 
 type ShareModalProps = {
   appProps: AppDataProps;

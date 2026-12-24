@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { readStoredMetadata, readStoredScenes, writeMetadata, writeScenes } from "../storage";
+import { readStoredMetadata, readStoredScenes, writeMetadata, writeScenes } from "../storage.js";
 
 const LONG_STRING = `\
 This is a very long string, long enough that it dwarfs the size of other example data used in this test. Its purpose \

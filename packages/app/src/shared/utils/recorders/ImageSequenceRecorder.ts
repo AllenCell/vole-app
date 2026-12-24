@@ -1,4 +1,4 @@
-import CanvasRecorder, { DEFAULT_RECORDING_OPTIONS, type RecordingOptions } from "./CanvasRecorder";
+import CanvasRecorder, { DEFAULT_RECORDING_OPTIONS, type RecordingOptions } from "./CanvasRecorder.js";
 
 export type ImageRecordingOptions = RecordingOptions & {
   /** Minimum digits for exported file numbers. If a frame number's string length

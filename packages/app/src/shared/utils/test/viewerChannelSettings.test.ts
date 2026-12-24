@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import type { ChannelGrouping, ViewerChannelSetting, ViewerChannelSettings } from "../viewerChannelSettings";
-import { makeChannelIndexGrouping, matchChannel } from "../viewerChannelSettings";
+import type { ChannelGrouping, ViewerChannelSetting, ViewerChannelSettings } from "../viewerChannelSettings.js";
+import { makeChannelIndexGrouping, matchChannel } from "../viewerChannelSettings.js";
 
 describe("viewer settings", () => {
   describe("matching names", () => {

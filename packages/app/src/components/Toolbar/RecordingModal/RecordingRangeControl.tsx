@@ -2,12 +2,12 @@ import type { VolumeDims } from "@aics/vole-core";
 import { Card, InputNumber, Radio, type RadioChangeEvent, Select, Space, Tooltip } from "antd";
 import React, { type ReactElement, useRef } from "react";
 
-import { clamp } from "../../../shared/utils/math";
-import { FlexRow, FlexRowAlignCenter } from "../../shared/utils";
-import { RangeMode } from "./types";
-import { getFrameCount } from "./utils";
+import { clamp } from "../../../shared/utils/math.js";
+import { FlexRow, FlexRowAlignCenter } from "../../shared/utils.js";
+import { RangeMode } from "./types.js";
+import { getFrameCount } from "./utils.js";
 
-import { SettingsContainer, SettingsItem } from "../../shared/SettingsContainer";
+import { SettingsContainer, SettingsItem } from "../../shared/SettingsContainer.js";
 
 import styles from "./styles.module.css";
 

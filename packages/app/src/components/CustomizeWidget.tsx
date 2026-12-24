@@ -1,9 +1,9 @@
 import React from "react";
 
-import { colorArrayToObject, colorObjectToArray } from "../shared/utils/colorRepresentations";
-import { select, useViewerState } from "../state/store";
+import { colorArrayToObject, colorObjectToArray } from "../shared/utils/colorRepresentations.js";
+import { select, useViewerState } from "../state/store.js";
 
-import ControlPanelRow from "./shared/ControlPanelRow";
+import ControlPanelRow from "./shared/ControlPanelRow/index.js";
 
 export interface CustomizeWidgetProps {
   visibleControls: {

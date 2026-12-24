@@ -1,6 +1,6 @@
-import { isValidFramerate } from "../shared/framerate";
-import type { ChannelState, ViewerState } from "./types";
-import { RenderMode, ViewMode } from "./types";
+import { isValidFramerate } from "../shared/framerate.js";
+import type { ChannelState, ViewerState } from "./types.js";
+import { RenderMode, ViewMode } from "./types.js";
 
 // TODO move back to a new `types` module (?)
 type ViewerSettingChangeHandlers = {

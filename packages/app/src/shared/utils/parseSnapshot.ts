@@ -1,11 +1,11 @@
-import type { MultisceneUrls } from "../../components/App/types";
-import { snapshotToChannelState, snapshotToViewerChannelSetting } from "../../state/deserialize";
-import { channelStateToSnapshot } from "../../state/serialize";
-import type { ChannelState, ChannelStateSnapshot, ViewerStateSnapshot } from "../../state/types";
-import { cloneChannelState } from "../../state/util";
-import { VOLEAPP_VERSION } from "../constants";
-import type { MetadataRecord } from "../types";
-import type { ViewerChannelSettings } from "./viewerChannelSettings";
+import type { MultisceneUrls } from "../../components/App/types.js";
+import { snapshotToChannelState, snapshotToViewerChannelSetting } from "../../state/deserialize.js";
+import { channelStateToSnapshot } from "../../state/serialize.js";
+import type { ChannelState, ChannelStateSnapshot, ViewerStateSnapshot } from "../../state/types.js";
+import { cloneChannelState } from "../../state/util.js";
+import { VOLEAPP_VERSION } from "../constants.js";
+import type { MetadataRecord } from "../types.js";
+import type { ViewerChannelSettings } from "./viewerChannelSettings.js";
 
 /**
  * A message sent from an external application after this app was opened,

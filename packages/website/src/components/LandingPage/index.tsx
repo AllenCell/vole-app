@@ -3,24 +3,24 @@ import React, { type ReactElement, useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import styled from "styled-components";
 
-import { parseViewerUrlParams } from "../../../../app/src";
 import {
   FlexColumn,
   FlexColumnAlignCenter,
   FlexRowAlignCenter,
   VisuallyHidden,
-} from "../../../../app/src/components/shared/utils";
-import { BannerVideo } from "../../assets/videos";
-import { GTM_ID, VOLEAPP_BUILD_ENVIRONMENT } from "../../constants";
-import type { AppDataProps } from "../../types";
-import { encodeImageUrlProp } from "../../utils/urls";
-import { LANDING_PAGE_CONTENT } from "./content";
-import { TEST_DATA_CONTENT } from "./testData";
+} from "../../../../app/src/components/shared/utils.js";
+import { parseViewerUrlParams } from "../../../../app/src/index.js";
+import { BannerVideo } from "../../assets/videos/index.js";
+import { GTM_ID, VOLEAPP_BUILD_ENVIRONMENT } from "../../constants.js";
+import type { AppDataProps } from "../../types.js";
+import { encodeImageUrlProp } from "../../utils/urls.js";
+import { LANDING_PAGE_CONTENT } from "./content.js";
+import { TEST_DATA_CONTENT } from "./testData.js";
 
-import Header from "../Header";
-import HelpDropdown from "../HelpDropdown";
-import LoadModal from "../Modals/LoadModal";
-import ProjectList from "./components/ProjectList";
+import Header from "../Header.js";
+import HelpDropdown from "../HelpDropdown.js";
+import LoadModal from "../Modals/LoadModal.js";
+import ProjectList from "./components/ProjectList.js";
 
 const MAX_CONTENT_WIDTH_PX = 1060;
 

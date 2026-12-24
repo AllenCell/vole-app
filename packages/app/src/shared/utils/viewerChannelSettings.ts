@@ -1,6 +1,6 @@
 import type { ControlPoint } from "@aics/vole-core";
 
-import { OTHER_CHANNEL_KEY, SINGLE_GROUP_CHANNEL_KEY } from "../constants";
+import { OTHER_CHANNEL_KEY, SINGLE_GROUP_CHANNEL_KEY } from "../constants.js";
 
 export type IntensitySettings = {
   /**

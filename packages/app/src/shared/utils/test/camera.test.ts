@@ -2,7 +2,7 @@ import type { CameraState } from "@aics/vole-core";
 import { mat3 } from "gl-matrix";
 import { describe, expect, it } from "vitest";
 
-import { applyMatrix, defaultOrientedCamera, getRotationAngles, rotationMatrix } from "../camera";
+import { applyMatrix, defaultOrientedCamera, getRotationAngles, rotationMatrix } from "../camera.js";
 
 const expectCameraStateToBe = (actual: CameraState, expected: CameraState, precision?: number): void => {
   const [apx, apy, apz] = actual.position;

@@ -1,5 +1,5 @@
-import type { AxisName } from "../types";
-import { TARGET_FRAMERATE_DEFAULT } from "../constants";
+import { TARGET_FRAMERATE_DEFAULT } from "../constants.js";
+import type { AxisName } from "../types.js";
 
 type PlayAxisName = AxisName | "t";
 

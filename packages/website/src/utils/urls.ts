@@ -1,4 +1,4 @@
-import type { MultisceneUrls } from "../../../app/src/components/App/types";
+import type { MultisceneUrls } from "../../../app/src/components/App/types.js";
 
 const ALLEN_PROGRAMS_PATH = "/allen/programs/allencell/data/proj0";
 

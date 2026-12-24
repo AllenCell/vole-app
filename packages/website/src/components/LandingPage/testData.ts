@@ -1,7 +1,7 @@
 import { type NumberType, type RawArrayInfo, type RawArrayLoaderOptions, VolumeMaker } from "@aics/vole-core";
 
-import { ViewMode } from "../../../../app/src";
-import type { AppDataProps, ProjectEntry } from "../../types";
+import { ViewMode } from "../../../../app/src/index.js";
+import type { AppDataProps, ProjectEntry } from "../../types.js";
 
 function createTestVolume(dtype: NumberType): RawArrayLoaderOptions {
   const sizeX = 64;

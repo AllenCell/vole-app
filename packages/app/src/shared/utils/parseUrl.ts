@@ -1,17 +1,21 @@
-import type { AppProps, MultisceneUrls } from "../../components/App/types";
+import type { AppProps, MultisceneUrls } from "../../components/App/types.js";
 import {
   parseKeyValueList,
   stringSnapshotToViewerChannelSetting,
   stringSnapshotToViewerState,
-} from "../../state/deserialize";
-import { channelStateToStringSnapshot, objectToKeyValueList, viewerStateToStringSnapshot } from "../../state/serialize";
-import type { ViewerStore } from "../../state/store";
-import { ViewerStateSnapshotKeys } from "../../state/types";
-import type { ChannelStateStringified, ViewerState, ViewerStateStringified } from "../../state/types";
-import type { ManifestJson, MetadataRecord } from "../types";
-import { removeUndefinedProperties } from "./datatypes";
-import { readStoredMetadata, readStoredScenes } from "./storage";
-import type { ViewerChannelSetting, ViewerChannelSettings } from "./viewerChannelSettings";
+} from "../../state/deserialize.js";
+import {
+  channelStateToStringSnapshot,
+  objectToKeyValueList,
+  viewerStateToStringSnapshot,
+} from "../../state/serialize.js";
+import type { ViewerStore } from "../../state/store.js";
+import { ViewerStateSnapshotKeys } from "../../state/types.js";
+import type { ChannelStateStringified, ViewerState, ViewerStateStringified } from "../../state/types.js";
+import type { ManifestJson, MetadataRecord } from "../types.js";
+import { removeUndefinedProperties } from "./datatypes.js";
+import { readStoredMetadata, readStoredScenes } from "./storage.js";
+import type { ViewerChannelSetting, ViewerChannelSettings } from "./viewerChannelSettings.js";
 
 const CHANNEL_STATE_KEY_REGEX = /^c[0-9]+$/;
 

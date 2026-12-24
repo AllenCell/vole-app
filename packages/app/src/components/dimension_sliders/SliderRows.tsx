@@ -2,8 +2,8 @@ import { CaretRightOutlined, PauseOutlined } from "@ant-design/icons";
 import { Button, Tooltip } from "antd";
 import React, { useCallback, useState } from "react";
 
-import NumericInput from "../shared/NumericInput";
-import SmarterSlider from "../shared/SmarterSlider";
+import NumericInput from "../shared/NumericInput/index.js";
+import SmarterSlider from "../shared/SmarterSlider.js";
 
 import "./styles.css";
 

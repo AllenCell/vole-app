@@ -1,7 +1,7 @@
 import type { Formatter, NouisliderProps } from "nouislider-react";
 import React from "react";
 
-import SmarterSlider from "../SmarterSlider";
+import SmarterSlider from "../SmarterSlider.js";
 
 import "./styles.css";
 

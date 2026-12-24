@@ -1,12 +1,12 @@
 import type { Volume } from "@aics/vole-core";
 import React, { useEffect } from "react";
 
-import { activeAxisMap, type AxisName, type XYZ } from "../../shared/types";
-import type PlayControls from "../../shared/utils/playControls";
-import type { ViewerStateActions } from "../../state/store";
-import type { ViewMode } from "../../state/types";
+import { activeAxisMap, type AxisName, type XYZ } from "../../shared/types.js";
+import type PlayControls from "../../shared/utils/playControls.js";
+import type { ViewerStateActions } from "../../state/store.js";
+import type { ViewMode } from "../../state/types.js";
 
-import { DimensionSliderRow, IndexSliderRow, PlaySliderRow } from "./SliderRows";
+import { DimensionSliderRow, IndexSliderRow, PlaySliderRow } from "./SliderRows.js";
 
 const AXES: AxisName[] = ["x", "y", "z"];
 

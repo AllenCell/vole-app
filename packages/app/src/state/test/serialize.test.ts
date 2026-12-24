@@ -1,7 +1,7 @@
 import type { CameraState } from "@aics/vole-core";
 import { describe, expect, it } from "vitest";
 
-import { getDefaultCameraState } from "../../shared/constants";
+import { getDefaultCameraState } from "../../shared/constants.js";
 import {
   cameraStateToSnapshot,
   channelStateToSnapshot,
@@ -10,8 +10,8 @@ import {
   stringifyCameraStateSnapshot,
   viewerStateToSnapshot,
   viewerStateToStringSnapshot,
-} from "../serialize";
-import type { ViewerState } from "../types";
+} from "../serialize.js";
+import type { ViewerState } from "../types.js";
 import {
   CUSTOM_TEST_CHANNEL_STATE,
   CUSTOM_TEST_VIEWER_STATE,
@@ -25,7 +25,7 @@ import {
   STRINGIFIED_CUSTOM_TEST_VIEWER_STATE,
   STRINGIFIED_DEFAULT_TEST_CHANNEL_STATE,
   STRINGIFIED_DEFAULT_TEST_VIEWER_STATE,
-} from "./test_data";
+} from "./test_data.js";
 
 describe("channelStateToSnapshot", () => {
   it("serializes channel settings", () => {

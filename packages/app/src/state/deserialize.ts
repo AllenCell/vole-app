@@ -1,12 +1,12 @@
 import type { CameraState, ControlPoint, Histogram } from "@aics/vole-core";
 import { clamp, identity } from "lodash";
 
-import { isValidFramerate } from "../shared/framerate";
-import type { XYZ } from "../shared/types";
-import type { ColorArray } from "../shared/utils/colorRepresentations";
-import { controlPointsToRamp, parseLutSetting } from "../shared/utils/controlPointsToLut";
-import { removeUndefinedProperties } from "../shared/utils/datatypes";
-import type { ViewerChannelSetting } from "../shared/utils/viewerChannelSettings";
+import { isValidFramerate } from "../shared/framerate.js";
+import type { XYZ } from "../shared/types.js";
+import type { ColorArray } from "../shared/utils/colorRepresentations.js";
+import { controlPointsToRamp, parseLutSetting } from "../shared/utils/controlPointsToLut.js";
+import { removeUndefinedProperties } from "../shared/utils/datatypes.js";
+import type { ViewerChannelSetting } from "../shared/utils/viewerChannelSettings.js";
 import {
   CameraTransformKeys,
   ChannelStateSnapshotKeys,
@@ -17,7 +17,7 @@ import {
   ViewerStateSnapshotKeys,
   ViewMode,
   ViewModeSnapshot,
-} from "./types";
+} from "./types.js";
 import type {
   CameraStateSnapshot,
   CameraStateStringified,
@@ -28,7 +28,7 @@ import type {
   ViewerState,
   ViewerStateSnapshot,
   ViewerStateStringified,
-} from "./types";
+} from "./types.js";
 
 const DEFAULT_CONTROL_POINT_COLOR: [number, number, number] = [255, 255, 255];
 const DEFAULT_CONTROL_POINT_COLOR_CODE = "1";

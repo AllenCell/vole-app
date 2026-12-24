@@ -2,10 +2,10 @@ import type { Volume } from "@aics/vole-core";
 import { Button, Tooltip } from "antd";
 import React, { type ReactElement, useState } from "react";
 
-import { TOOLTIP_TRIGGER } from "../../shared/constants";
+import { TOOLTIP_TRIGGER } from "../../shared/constants.js";
 
-import ViewerIcon from "../shared/ViewerIcon";
-import RecordingModal from "./RecordingModal";
+import ViewerIcon from "../shared/ViewerIcon.js";
+import RecordingModal from "./RecordingModal/index.js";
 
 type RecordingButtonProps = Omit<React.ComponentProps<typeof RecordingModal>, "open" | "setIsOpen" | "volume"> & {
   volume: Volume | null;

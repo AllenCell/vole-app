@@ -2,11 +2,11 @@ import type { CameraState } from "@aics/vole-core";
 import { useCallback, useRef } from "react";
 import { useShallow } from "zustand/shallow";
 
-import type { AppProps } from "../../components/App/types";
-import { selectViewerSettings, useViewerState, type ViewerStore } from "../../state/store";
-import { ImageType } from "../../state/types";
-import { paramsToViewerMessage } from "./parseSnapshot";
-import { getDefaultBaseUrl, getShareLink } from "./sharing";
+import type { AppProps } from "../../components/App/types.js";
+import { selectViewerSettings, useViewerState, type ViewerStore } from "../../state/store.js";
+import { ImageType } from "../../state/types.js";
+import { paramsToViewerMessage } from "./parseSnapshot.js";
+import { getDefaultBaseUrl, getShareLink } from "./sharing.js";
 
 /**
  * Returns a callback function that opens a new instance of the viewer in a new

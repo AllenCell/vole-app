@@ -1,8 +1,8 @@
 import type { CameraState } from "@aics/vole-core";
 
-import type { MultisceneUrls } from "../../components/App/types";
-import { type ChannelState, ImageType, type ViewerState } from "../../state/types";
-import { serializeViewerUrlParams } from "./parseUrl";
+import type { MultisceneUrls } from "../../components/App/types.js";
+import { type ChannelState, ImageType, type ViewerState } from "../../state/types.js";
+import { serializeViewerUrlParams } from "./parseUrl.js";
 
 const ENCODED_COLON_REGEX = /%3A/g;
 const ENCODED_COMMA_REGEX = /%2C/g;

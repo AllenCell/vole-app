@@ -3,10 +3,10 @@ import type React from "react";
 import { useEffect } from "react";
 import { useShallow } from "zustand/shallow";
 
-import { SINGLE_CHANNEL_MODE_COLOR } from "../../shared/constants";
-import { binIndexedControlPointsToLut, rampToControlPoints } from "../../shared/utils/controlPointsToLut";
-import { select, useViewerState, type ViewerStore } from "../../state/store";
-import type { UseImageEffectType } from "./types";
+import { SINGLE_CHANNEL_MODE_COLOR } from "../../shared/constants.js";
+import { binIndexedControlPointsToLut, rampToControlPoints } from "../../shared/utils/controlPointsToLut.js";
+import { select, useViewerState, type ViewerStore } from "../../state/store.js";
+import type { UseImageEffectType } from "./types.js";
 
 interface ChannelUpdaterProps {
   index: number;

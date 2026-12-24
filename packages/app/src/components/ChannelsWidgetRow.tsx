@@ -4,14 +4,14 @@ import { Checkbox } from "antd";
 import type { CheckboxChangeEvent } from "antd/lib/checkbox";
 import React, { useCallback, useState } from "react";
 
-import type { IsosurfaceFormat } from "../shared/types";
-import { colorArrayToObject, type ColorObject, colorObjectToArray } from "../shared/utils/colorRepresentations";
-import { select, useViewerState } from "../state/store";
-import type { ChannelState } from "../state/types";
+import type { IsosurfaceFormat } from "../shared/types.js";
+import { colorArrayToObject, type ColorObject, colorObjectToArray } from "../shared/utils/colorRepresentations.js";
+import { select, useViewerState } from "../state/store.js";
+import type { ChannelState } from "../state/types.js";
 
-import CopySettingsButton from "./ControlPanel/CopySettingsButton";
-import ControlPanelRow from "./shared/ControlPanelRow";
-import TfEditor from "./TfEditor";
+import CopySettingsButton from "./ControlPanel/CopySettingsButton.js";
+import ControlPanelRow from "./shared/ControlPanelRow/index.js";
+import TfEditor from "./TfEditor/index.js";
 
 interface ChannelsWidgetRowProps {
   index: number;

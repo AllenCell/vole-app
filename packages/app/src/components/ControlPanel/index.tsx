@@ -1,17 +1,17 @@
 import { Button, Checkbox, Dropdown, type MenuProps, Tooltip } from "antd";
 import React from "react";
 
-import { PRESET_COLOR_MAP } from "../../shared/constants";
-import type { MetadataRecord } from "../../shared/types";
-import { select, useViewerState } from "../../state/store";
+import { PRESET_COLOR_MAP } from "../../shared/constants.js";
+import type { MetadataRecord } from "../../shared/types.js";
+import { select, useViewerState } from "../../state/store.js";
 
-import ChannelsWidget, { type ChannelsWidgetProps } from "../ChannelsWidget";
-import type { CustomizeWidgetProps } from "../CustomizeWidget";
-import type { GlobalVolumeControlsProps } from "../GlobalVolumeControls";
-import MetadataViewer from "../MetadataViewer";
-import ViewerIcon from "../shared/ViewerIcon";
-import AdvancedSettings from "./AdvancedSettings";
-import CopySettingsButton from "./CopySettingsButton";
+import ChannelsWidget, { type ChannelsWidgetProps } from "../ChannelsWidget.js";
+import type { CustomizeWidgetProps } from "../CustomizeWidget.js";
+import type { GlobalVolumeControlsProps } from "../GlobalVolumeControls.js";
+import MetadataViewer from "../MetadataViewer/index.js";
+import ViewerIcon from "../shared/ViewerIcon.js";
+import AdvancedSettings from "./AdvancedSettings.js";
+import CopySettingsButton from "./CopySettingsButton.js";
 
 import "./styles.css";
 

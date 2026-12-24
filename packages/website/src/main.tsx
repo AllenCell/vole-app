@@ -2,11 +2,16 @@ import React from "react";
 import { createRoot } from "react-dom/client";
 import { createBrowserRouter, type RouteObject, RouterProvider } from "react-router-dom";
 
-import { VOLEAPP_BASENAME, VOLEAPP_BUILD_ENVIRONMENT, VOLEAPP_VERSION, VOLECORE_VERSION } from "./constants";
-import { decodeGitHubPagesUrl, isEncodedPathUrl, resolveBasename, tryRemoveHashRouting } from "./utils/gh_route_utils";
+import { VOLEAPP_BASENAME, VOLEAPP_BUILD_ENVIRONMENT, VOLEAPP_VERSION, VOLECORE_VERSION } from "./constants.js";
+import {
+  decodeGitHubPagesUrl,
+  isEncodedPathUrl,
+  resolveBasename,
+  tryRemoveHashRouting,
+} from "./utils/gh_route_utils.js";
 
-import StyleProvider from "../../app/src/components/StyleProvider";
-import ErrorPage from "./components/ErrorPage";
+import StyleProvider from "../../app/src/components/StyleProvider/index.js";
+import ErrorPage from "./components/ErrorPage.js";
 
 import "./App.css";
 
@@ -36,7 +41,7 @@ const routes: RouteObject[] = [
   {
     path: "/",
     lazy: async () => {
-      const LandingPage = (await import("./components/LandingPage")).default;
+      const LandingPage = (await import("./components/LandingPage/index.js")).default;
       return {
         Component: () => <LandingPage />,
       };
@@ -46,7 +51,7 @@ const routes: RouteObject[] = [
   {
     path: "viewer",
     lazy: async () => {
-      const AppWrapper = (await import("./components/AppWrapper")).default;
+      const AppWrapper = (await import("./components/AppWrapper.js")).default;
       return {
         Component: () => <AppWrapper />,
       };

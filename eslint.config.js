@@ -1,16 +1,17 @@
-import { defineConfig, globalIgnores } from "eslint/config";
 import js from "@eslint/js";
-import reactHooksPlugin from "eslint-plugin-react-hooks";
-import importXPlugin from "eslint-plugin-import-x";
 import { createTypeScriptImportResolver } from "eslint-import-resolver-typescript";
-import tseslint from "typescript-eslint";
-import globals from "globals";
+import importXPlugin from "eslint-plugin-import-x";
+import nodePlugin from "eslint-plugin-n";
+import reactDom from "eslint-plugin-react-dom";
+import reactHooksPlugin from "eslint-plugin-react-hooks";
+import reactJsx from "eslint-plugin-react-jsx";
 // NOTE: these plugins are half of the plugins included in the `@eslint-react/eslint-plugin`
 // bundle; the other half (`react-rsc`, `react-web-api`, `react-naming-convention`) aren't
 // historically enforced in this project.
 import reactX from "eslint-plugin-react-x";
-import reactJsx from "eslint-plugin-react-jsx";
-import reactDom from "eslint-plugin-react-dom";
+import { defineConfig, globalIgnores } from "eslint/config";
+import globals from "globals";
+import tseslint from "typescript-eslint";
 
 export default defineConfig([
   js.configs.recommended,
@@ -47,6 +48,7 @@ export default defineConfig([
       // TODO enable this plugin's default rules, fix the errors, then add React Compiler.
       // see #614 and https://react.dev/learn/react-compiler.
       "react-hooks": reactHooksPlugin,
+      n: nodePlugin,
     },
     languageOptions: {
       parser: tseslint.parser,
@@ -56,15 +58,20 @@ export default defineConfig([
       },
     },
     settings: {
-      "import-x/resolver-next": [
-        createTypeScriptImportResolver({ alwaysTryTypes: true }),
-      ],
+      "import-x/resolver-next": [createTypeScriptImportResolver({ alwaysTryTypes: true })],
+      n: {
+        typescriptExtensionMap: [
+          [".ts", ".js"],
+          [".tsx", ".js"],
+          [".jsx", ".js"],
+        ],
+      },
     },
     rules: {
       "comma-style": [1, "last"],
-      "curly": [1, "multi-line"],
+      curly: [1, "multi-line"],
       "eol-last": 1,
-      "eqeqeq": 1,
+      eqeqeq: 1,
       "new-cap": 1,
       "no-undef": "off",
       "no-array-constructor": 1,
@@ -74,15 +81,15 @@ export default defineConfig([
       "no-shadow-restricted-names": 1,
       "@typescript-eslint/no-unused-vars": [
         "error",
-        { "args": "none", "varsIgnorePattern": "^_", "caughtErrorsIgnorePattern": "^_" },
+        { args: "none", varsIgnorePattern: "^_", caughtErrorsIgnorePattern: "^_" },
       ],
       "no-unused-vars": 0, // Rely on typescript-eslint rule above
-      "@typescript-eslint/explicit-function-return-type": ["error", { "allowExpressions": true }],
-      "@typescript-eslint/typedef": ["error", { "parameter": true }],
+      "@typescript-eslint/explicit-function-return-type": ["error", { allowExpressions: true }],
+      "@typescript-eslint/typedef": ["error", { parameter: true }],
       "@typescript-eslint/consistent-type-imports": "warn",
       "@typescript-eslint/no-import-type-side-effects": "warn",
-      "radix": 1,
-      "react-hooks/exhaustive-deps": ["warn", { "additionalHooks": "useImageEffect" }],
+      radix: 1,
+      "react-hooks/exhaustive-deps": ["warn", { additionalHooks: "useImageEffect" }],
       "react-hooks/rules-of-hooks": "error",
       // As of v5.30.2, `react-x` includes vendored copies of the two "original" `react-hooks`
       // rules above. `react-hooks` is the official implementation, so we defer to it.
@@ -102,19 +109,20 @@ export default defineConfig([
       // these rules would likely be a genuine quality improvement.
       "react-x/no-array-index-key": "off",
       "react-x/use-state": "off",
-      "semi": 2,
+      semi: 2,
       "space-before-blocks": [1, "always"],
       "import-x/no-restricted-paths": [
         "error",
         {
-          "zones": [
+          zones: [
             // Do not allow library package to import from the web app
-            { "target": "./packages/app", "from": "./packages/website" },
+            { target: "./packages/app", from: "./packages/website" },
             // TODO: Only allow website to import from public exports of the library
             // { "target": "./packages/website", "from": "./packages/app/src", "except": ["./packages/app/src"] },
           ],
         },
       ],
+      "n/file-extension-in-import": ["error", "always"],
     },
   },
 ]);

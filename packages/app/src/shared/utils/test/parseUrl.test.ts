@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { parseKeyValueList } from "../../../state/deserialize";
-import { DEFAULT_TEST_VIEWER_CHANNEL_SETTING } from "../../../state/test/test_data";
-import { ViewMode } from "../../../state/types";
-import type { ChannelState, ChannelStateStringified, ViewerState } from "../../../state/types";
-import { getDefaultChannelState, getDefaultViewerState } from "../../constants";
-import { parseViewerUrlParams, serializeViewerUrlParams } from "../parseUrl";
-import type { ViewerChannelSetting } from "../viewerChannelSettings";
+import { parseKeyValueList } from "../../../state/deserialize.js";
+import { DEFAULT_TEST_VIEWER_CHANNEL_SETTING } from "../../../state/test/test_data.js";
+import { ViewMode } from "../../../state/types.js";
+import type { ChannelState, ChannelStateStringified, ViewerState } from "../../../state/types.js";
+import { getDefaultChannelState, getDefaultViewerState } from "../../constants.js";
+import { parseViewerUrlParams, serializeViewerUrlParams } from "../parseUrl.js";
+import type { ViewerChannelSetting } from "../viewerChannelSettings.js";
 
 //// URL parsing /////////////////////////////////
 

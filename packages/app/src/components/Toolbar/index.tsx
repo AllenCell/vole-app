@@ -3,14 +3,14 @@ import { Button, Radio, Select, Tooltip } from "antd";
 import { debounce } from "lodash";
 import React, { useEffect } from "react";
 
-import type PlayControls from "../../shared/utils/playControls";
-import { select, useViewerState } from "../../state/store";
-import { ImageType, RenderMode, ViewMode } from "../../state/types";
+import type PlayControls from "../../shared/utils/playControls.js";
+import { select, useViewerState } from "../../state/store.js";
+import { ImageType, RenderMode, ViewMode } from "../../state/types.js";
 
-import ViewerIcon from "../shared/ViewerIcon";
-import DownloadButton from "./DownloadButton";
-import RecordingButton from "./RecordingButton";
-import ViewModeRadioButtons from "./ViewModeRadioButtons";
+import ViewerIcon from "../shared/ViewerIcon.js";
+import DownloadButton from "./DownloadButton.js";
+import RecordingButton from "./RecordingButton.js";
+import ViewModeRadioButtons from "./ViewModeRadioButtons.js";
 
 import "./styles.css";
 

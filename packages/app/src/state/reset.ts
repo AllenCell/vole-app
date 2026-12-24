@@ -5,12 +5,12 @@ import {
   getDefaultChannelColor,
   getDefaultChannelState,
   getDefaultViewerState,
-} from "../shared/constants";
-import type { ViewerChannelSettings } from "../shared/utils/viewerChannelSettings";
-import { getEnabledChannelIndices, initializeOneChannelSetting } from "../shared/utils/viewerState";
-import type { ViewerStore } from "./store";
-import { type ChannelState, type ViewerState, ViewMode } from "./types";
-import { validateState } from "./util";
+} from "../shared/constants.js";
+import type { ViewerChannelSettings } from "../shared/utils/viewerChannelSettings.js";
+import { getEnabledChannelIndices, initializeOneChannelSetting } from "../shared/utils/viewerState.js";
+import type { ViewerStore } from "./store.js";
+import { type ChannelState, type ViewerState, ViewMode } from "./types.js";
+import { validateState } from "./util.js";
 
 export type ResetStateActions = {
   /**

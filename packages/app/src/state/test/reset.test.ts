@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { getDefaultCameraState, getDefaultChannelState, getDefaultViewerState } from "../../shared/constants";
-import type { ViewerChannelSettings } from "../../shared/utils/viewerChannelSettings";
-import { useViewerState } from "../store";
-import { type ChannelState, ImageType, RenderMode, type ViewerState, ViewMode } from "../types";
+import { getDefaultCameraState, getDefaultChannelState, getDefaultViewerState } from "../../shared/constants.js";
+import type { ViewerChannelSettings } from "../../shared/utils/viewerChannelSettings.js";
+import { useViewerState } from "../store.js";
+import { type ChannelState, ImageType, RenderMode, type ViewerState, ViewMode } from "../types.js";
 
 const arbitraryViewerState = (): ViewerState => ({
   viewMode: ViewMode.xy,

@@ -2,15 +2,15 @@ import type { View3d, Volume } from "@aics/vole-core";
 import { LoadingOutlined } from "@ant-design/icons";
 import React, { useEffect } from "react";
 
-import { CLIPPING_PANEL_HEIGHT_DEFAULT, CLIPPING_PANEL_HEIGHT_TALL } from "../../shared/constants";
-import type { AxisName, Styles, XYZ } from "../../shared/types";
-import type PlayControls from "../../shared/utils/playControls";
-import { select, useViewerState } from "../../state/store";
-import { ViewMode } from "../../state/types";
+import { CLIPPING_PANEL_HEIGHT_DEFAULT, CLIPPING_PANEL_HEIGHT_TALL } from "../../shared/constants.js";
+import type { AxisName, Styles, XYZ } from "../../shared/types.js";
+import type PlayControls from "../../shared/utils/playControls.js";
+import { select, useViewerState } from "../../state/store.js";
+import { ViewMode } from "../../state/types.js";
 
-import BottomPanel from "../BottomPanel";
-import { AxisClipSliders } from "../dimension_sliders/AxisClipSliders";
-import { RotationSliders } from "../dimension_sliders/RotationSliders";
+import BottomPanel from "../BottomPanel/index.js";
+import { AxisClipSliders } from "../dimension_sliders/AxisClipSliders.js";
+import { RotationSliders } from "../dimension_sliders/RotationSliders.js";
 
 import "./styles.css";
 

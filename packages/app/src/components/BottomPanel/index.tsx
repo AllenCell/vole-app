@@ -1,7 +1,7 @@
 import { Button, Drawer } from "antd";
 import React, { useCallback, useEffect, useState } from "react";
 
-import ViewerIcon from "../shared/ViewerIcon";
+import ViewerIcon from "../shared/ViewerIcon.js";
 
 import "./styles.css";
 

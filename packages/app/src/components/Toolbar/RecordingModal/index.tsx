@@ -2,12 +2,12 @@ import type { View3d, Volume, VolumeDims } from "@aics/vole-core";
 import { Button, Input, InputNumber, Modal, Radio, Tooltip } from "antd";
 import React, { type ReactElement, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-import { TOOLTIP_TRIGGER } from "../../../shared/constants";
-import { clamp } from "../../../shared/utils/math";
-import type PlayControls from "../../../shared/utils/playControls";
-import { select, useViewerState } from "../../../state/store";
-import { FlexColumnAlignCenter, FlexRowAlignCenter } from "../../shared/utils";
-import { RangeMode, RecordingMode, VideoQuality } from "./types";
+import { TOOLTIP_TRIGGER } from "../../../shared/constants.js";
+import { clamp } from "../../../shared/utils/math.js";
+import type PlayControls from "../../../shared/utils/playControls.js";
+import { select, useViewerState } from "../../../state/store.js";
+import { FlexColumnAlignCenter, FlexRowAlignCenter } from "../../shared/utils.js";
+import { RangeMode, RecordingMode, VideoQuality } from "./types.js";
 import {
   getApproximateVideoFilesizeMb,
   getCanvasDimensions,
@@ -17,18 +17,18 @@ import {
   getFrameCount,
   useCrop,
   useViewportDimensions,
-} from "./utils";
+} from "./utils.js";
 
-import type { RecordingOptions } from "../../../shared/utils/recorders/CanvasRecorder";
-import type CanvasRecorder from "../../../shared/utils/recorders/CanvasRecorder";
-import ImageSequenceRecorder from "../../../shared/utils/recorders/ImageSequenceRecorder";
-import Mp4VideoRecorder from "../../../shared/utils/recorders/Mp4VideoRecorder";
-import { SettingsContainer, SettingsItem } from "../../shared/SettingsContainer";
-import StyledInlineProgress from "../../shared/StyledInlineProgress";
-import CanvasOverlayRenderer from "./CanvasOverlayRenderer";
-import RecordingCropPreview from "./RecordingCropPreview";
-import RecordingDimensionControls from "./RecordingDimensionControls";
-import RecordingRangeControl from "./RecordingRangeControl";
+import type { RecordingOptions } from "../../../shared/utils/recorders/CanvasRecorder.js";
+import type CanvasRecorder from "../../../shared/utils/recorders/CanvasRecorder.js";
+import ImageSequenceRecorder from "../../../shared/utils/recorders/ImageSequenceRecorder.js";
+import Mp4VideoRecorder from "../../../shared/utils/recorders/Mp4VideoRecorder.js";
+import { SettingsContainer, SettingsItem } from "../../shared/SettingsContainer.js";
+import StyledInlineProgress from "../../shared/StyledInlineProgress.js";
+import CanvasOverlayRenderer from "./CanvasOverlayRenderer.js";
+import RecordingCropPreview from "./RecordingCropPreview.js";
+import RecordingDimensionControls from "./RecordingDimensionControls.js";
+import RecordingRangeControl from "./RecordingRangeControl.js";
 
 import styles from "./styles.module.css";
 

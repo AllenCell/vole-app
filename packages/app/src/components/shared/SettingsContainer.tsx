@@ -1,7 +1,7 @@
 import React, { type PropsWithChildren, type ReactElement, useEffect } from "react";
 import styled, { css } from "styled-components";
 
-import { removeUndefinedProperties } from "../../shared/utils/datatypes";
+import { removeUndefinedProperties } from "../../shared/utils/datatypes.js";
 
 const SETTINGS_ITEM_CLASS = "settings-item";
 export const DEFAULT_SETTINGS_LABEL_WIDTH_PX = 100;

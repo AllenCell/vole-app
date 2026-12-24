@@ -1,8 +1,8 @@
-import type { ChannelState } from "../../state/types";
-import { getDefaultChannelState } from "../constants";
-import type { ColorArray } from "./colorRepresentations";
-import type { ViewerChannelSetting, ViewerChannelSettings } from "./viewerChannelSettings";
-import { findFirstChannelMatch, getDisplayName } from "./viewerChannelSettings";
+import type { ChannelState } from "../../state/types.js";
+import { getDefaultChannelState } from "../constants.js";
+import type { ColorArray } from "./colorRepresentations.js";
+import type { ViewerChannelSetting, ViewerChannelSettings } from "./viewerChannelSettings.js";
+import { findFirstChannelMatch, getDisplayName } from "./viewerChannelSettings.js";
 
 /** Returns the indices of channels that have either the volume or isosurface enabled. */
 export function getEnabledChannelIndices(channelSettings: ChannelState[]): number[] {

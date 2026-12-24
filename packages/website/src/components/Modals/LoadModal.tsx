@@ -4,14 +4,18 @@ import Fuse from "fuse.js";
 import React, { type ReactElement, useMemo, useRef, useState } from "react";
 import styled from "styled-components";
 
-import { snapshotToViewerChannelSettings, snapshotToViewerState, viewerMessageToParams } from "../../../../app/src";
-import { FlexRow } from "../../../../app/src/components/shared/utils";
-import { isSessionSnapshot } from "../../../../app/src/shared/utils/parseSnapshot";
-import type { AppDataProps } from "../../types";
-import { type RecentDataUrl, useRecentDataUrls } from "../../utils/react_utils";
-import { isValidUrl, normalizeFilePathSlashes } from "../../utils/urls";
+import { FlexRow } from "../../../../app/src/components/shared/utils.js";
+import {
+  snapshotToViewerChannelSettings,
+  snapshotToViewerState,
+  viewerMessageToParams,
+} from "../../../../app/src/index.js";
+import { isSessionSnapshot } from "../../../../app/src/shared/utils/parseSnapshot.js";
+import type { AppDataProps } from "../../types.js";
+import { type RecentDataUrl, useRecentDataUrls } from "../../utils/react_utils.js";
+import { isValidUrl, normalizeFilePathSlashes } from "../../utils/urls.js";
 
-import MiddleTruncatedText from "../MiddleTruncatedText";
+import MiddleTruncatedText from "../MiddleTruncatedText.js";
 
 const MAX_RECENT_URLS_TO_DISPLAY = 20;
 

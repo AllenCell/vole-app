@@ -2,10 +2,10 @@ import { Button, Tooltip } from "antd";
 import React, { type ReactElement } from "react";
 import styled from "styled-components";
 
-import { ExternalLink, FlexRowAlignCenter, VisuallyHidden } from "../../../../../app/src/components/shared/utils";
-import type { LoadDatasetCallback, ProjectEntry } from "../../../types";
+import { ExternalLink, FlexRowAlignCenter, VisuallyHidden } from "../../../../../app/src/components/shared/utils.js";
+import type { LoadDatasetCallback, ProjectEntry } from "../../../types.js";
 
-import DatasetList from "./DatasetList";
+import DatasetList from "./DatasetList.js";
 
 const ProjectContainer = styled.li`
   display: flex;

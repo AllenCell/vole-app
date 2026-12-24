@@ -11,16 +11,16 @@ import {
   stringSnapshotToViewerState,
   validateInt,
   validateNumber,
-} from "../deserialize";
-import { viewerStateToStringSnapshot } from "../serialize";
-import { RenderMode, type ViewerState, ViewMode } from "../types";
+} from "../deserialize.js";
+import { viewerStateToStringSnapshot } from "../serialize.js";
+import { RenderMode, type ViewerState, ViewMode } from "../types.js";
 import {
   CUSTOM_TEST_VIEWER_STATE,
   DEFAULT_TEST_VIEWER_CHANNEL_SETTING,
   DEFAULT_TEST_VIEWER_STATE,
   STRINGIFIED_CUSTOM_TEST_VIEWER_STATE,
   STRINGIFIED_DEFAULT_TEST_VIEWER_STATE,
-} from "./test_data";
+} from "./test_data.js";
 
 //// VALUE PARSING ////////////////////////////////////////
 

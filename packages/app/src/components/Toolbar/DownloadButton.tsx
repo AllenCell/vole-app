@@ -1,7 +1,7 @@
 import { Button, Dropdown, type MenuProps, Tooltip } from "antd";
 import React from "react";
 
-import ViewerIcon from "../shared/ViewerIcon";
+import ViewerIcon from "../shared/ViewerIcon.js";
 
 interface DownloadButtonProps {
   cellDownloadHref: string;

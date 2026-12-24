@@ -4,7 +4,11 @@
   "printWidth": 120,
   "trailingComma": "es5",
   "tabWidth": 2,
-  "importOrder": ["^[./]+.*/[a-z]+[\\w]*$", "^[./].*/[\\w]*$", "^[./].*/[\\w_\\-?]*[.][\\w._\\-?]*$"],
+  "importOrder": [
+    "^\\.{1,2}/(?!(?:.*/)?[A-Z][^/]*((.js)|(/index.js))$).+\\.js$",
+    "^[./].*/[\\w]*((.js)|(/index.js))?$",
+    "^[./].*/[\\w_\\-?]*[.][\\w._\\-?]*$"
+  ],
   "importOrderSeparation": true,
   "importOrderSortSpecifiers": true,
   "importOrderCaseInsensitive": true,

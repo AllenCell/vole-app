@@ -1,8 +1,8 @@
 import { BufferTarget, CanvasSource, getFirstEncodableVideoCodec, Mp4OutputFormat, Output, Quality } from "mediabunny";
 
-import { VideoQuality } from "../../../components/Toolbar/RecordingModal/types";
+import { VideoQuality } from "../../../components/Toolbar/RecordingModal/types.js";
 
-import CanvasRecorder, { DEFAULT_RECORDING_OPTIONS, type RecordingOptions } from "./CanvasRecorder";
+import CanvasRecorder, { DEFAULT_RECORDING_OPTIONS, type RecordingOptions } from "./CanvasRecorder.js";
 
 export enum VideoBitrate {
   HIGH = 1e8, // 100 Mbps

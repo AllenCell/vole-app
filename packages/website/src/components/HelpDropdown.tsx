@@ -2,11 +2,11 @@ import { Button, Dropdown, type MenuProps, Modal } from "antd";
 import React, { type ReactElement, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
-import { FlexColumnAlignCenter, FlexRowAlignCenter } from "../../../app/src/components/shared/utils";
-import { DropdownSVG } from "../assets/icons";
-import { VOLEAPP_VERSION, VOLECORE_VERSION } from "../constants";
+import { FlexColumnAlignCenter, FlexRowAlignCenter } from "../../../app/src/components/shared/utils.js";
+import { DropdownSVG } from "../assets/icons/index.js";
+import { VOLEAPP_VERSION, VOLECORE_VERSION } from "../constants.js";
 
-import { SecondaryButton } from "./Buttons";
+import { SecondaryButton } from "./Buttons/index.js";
 
 export default function HelpDropdown(): ReactElement {
   const [container, setContainer] = useState<HTMLDivElement | null>();

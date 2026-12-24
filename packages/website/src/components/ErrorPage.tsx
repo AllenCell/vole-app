@@ -5,9 +5,9 @@ import React, { type ReactElement } from "react";
 import { type ErrorResponse, Link, useRouteError } from "react-router-dom";
 import styled from "styled-components";
 
-import { FlexColumnAlignCenter } from "../../../app/src/components/shared/utils";
+import { FlexColumnAlignCenter } from "../../../app/src/components/shared/utils.js";
 
-import Header from "./Header";
+import Header from "./Header.js";
 
 const ErrorPageWrapper = styled.div`
   background-color: var(--color-landingpage-bg);

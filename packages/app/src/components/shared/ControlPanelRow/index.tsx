@@ -1,6 +1,6 @@
 import React from "react";
 
-import ColorPicker, { type ColorPickerProps } from "../../ColorPicker";
+import ColorPicker, { type ColorPickerProps } from "../../ColorPicker/index.js";
 
 import "./styles.css";
 

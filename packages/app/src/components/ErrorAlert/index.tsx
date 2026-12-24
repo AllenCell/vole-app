@@ -3,8 +3,8 @@ import { LeftOutlined, RightOutlined, WarningOutlined } from "@ant-design/icons"
 import { Alert, Button } from "antd";
 import React from "react";
 
-import { useConstructor } from "../../shared/utils/hooks";
-import { useViewerState } from "../../state/store";
+import { useConstructor } from "../../shared/utils/hooks.js";
+import { useViewerState } from "../../state/store.js";
 
 import "./styles.css";
 

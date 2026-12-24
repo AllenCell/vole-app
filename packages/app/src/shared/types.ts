@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 
-import { ViewMode } from "../state/types";
+import { ViewMode } from "../state/types.js";
 
 export type AxisName = "x" | "y" | "z";
 export type XYZ<T> = Record<AxisName, T>;

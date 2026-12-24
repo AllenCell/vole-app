@@ -1,8 +1,8 @@
 import React from "react";
 
-import { ViewMode } from "../../../../app/src";
-import { ExternalLink } from "../../../../app/src/components/shared/utils";
-import type { AppDataProps, ProjectEntry } from "../../types";
+import { ExternalLink } from "../../../../app/src/components/shared/utils.js";
+import { ViewMode } from "../../../../app/src/index.js";
+import type { AppDataProps, ProjectEntry } from "../../types.js";
 
 const NUCMORPH_BASE_SETTINGS: Partial<AppDataProps> = {
   viewerChannelSettings: {

@@ -1,10 +1,10 @@
 import { Collapse, type CollapseProps, Flex } from "antd";
 import React, { type ReactElement } from "react";
 
-import CustomizeWidget, { type CustomizeWidgetProps } from "../CustomizeWidget";
-import GlobalVolumeControls, { type GlobalVolumeControlsProps } from "../GlobalVolumeControls";
-import ResetButton from "./ResetButton";
-import PlaybackSettings from "../PlaybackSettings";
+import CustomizeWidget, { type CustomizeWidgetProps } from "../CustomizeWidget.js";
+import GlobalVolumeControls, { type GlobalVolumeControlsProps } from "../GlobalVolumeControls.js";
+import PlaybackSettings from "../PlaybackSettings.js";
+import ResetButton from "./ResetButton.js";
 
 type AdvancedSettingsProps = {
   visibleControls: GlobalVolumeControlsProps["visibleControls"] & CustomizeWidgetProps["visibleControls"];

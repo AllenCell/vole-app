@@ -6,20 +6,20 @@ import "nouislider/distribute/nouislider.css";
 import React, { useCallback, useMemo, useRef, useState } from "react";
 import { type ColorResult, SketchPicker } from "react-color";
 
-import { DTYPE_RANGE, LUT_MAX_PERCENTILE, LUT_MIN_PERCENTILE, TFEDITOR_DEFAULT_COLOR } from "../../shared/constants";
-import type { IsosurfaceFormat } from "../../shared/types";
+import { DTYPE_RANGE, LUT_MAX_PERCENTILE, LUT_MIN_PERCENTILE, TFEDITOR_DEFAULT_COLOR } from "../../shared/constants.js";
+import type { IsosurfaceFormat } from "../../shared/types.js";
 import {
   type ColorArray,
   colorArrayToObject,
   colorArrayToString,
   colorObjectToArray,
-} from "../../shared/utils/colorRepresentations";
-import { controlPointsToRamp, rampToControlPoints } from "../../shared/utils/controlPointsToLut";
-import { useRefWithSetter } from "../../shared/utils/hooks";
-import type { ChannelState } from "../../state/types";
+} from "../../shared/utils/colorRepresentations.js";
+import { controlPointsToRamp, rampToControlPoints } from "../../shared/utils/controlPointsToLut.js";
+import { useRefWithSetter } from "../../shared/utils/hooks.js";
+import type { ChannelState } from "../../state/types.js";
 
-import SliderRow from "../shared/SliderRow";
-import ViewerIcon from "../shared/ViewerIcon";
+import SliderRow from "../shared/SliderRow/index.js";
+import ViewerIcon from "../shared/ViewerIcon.js";
 
 import "./styles.css";
 

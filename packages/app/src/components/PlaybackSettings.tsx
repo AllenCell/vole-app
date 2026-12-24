@@ -1,5 +1,6 @@
-import React, { type ReactElement, } from "react";
-import FrameratePicker from "./FrameratePicker";
+import React, { type ReactElement } from "react";
+
+import FrameratePicker from "./FrameratePicker.js";
 
 export default function PlaybackSettings(): ReactElement {
   return (

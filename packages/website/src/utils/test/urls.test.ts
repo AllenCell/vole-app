@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { isValidUrl, normalizeFilePathSlashes } from "../urls";
+import { isValidUrl, normalizeFilePathSlashes } from "../urls.js";
 
 describe("normalizeFilePathSlashes", () => {
   it("ignores HTTPS and other valid URL paths", () => {

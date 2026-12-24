@@ -1,10 +1,10 @@
 import { type CameraState, type Channel, PrefetchDirection } from "@aics/vole-core";
 import type { TooltipProps } from "antd";
 
-import { type ChannelState, ImageType, RenderMode, type ViewerState, ViewMode } from "../state/types";
-import type { AxisName } from "./types";
-import type { ColorArray } from "./utils/colorRepresentations";
-import type { ViewerChannelSettings } from "./utils/viewerChannelSettings";
+import { type ChannelState, ImageType, RenderMode, type ViewerState, ViewMode } from "../state/types.js";
+import type { AxisName } from "./types.js";
+import type { ColorArray } from "./utils/colorRepresentations.js";
+import type { ViewerChannelSettings } from "./utils/viewerChannelSettings.js";
 
 declare const VITE_VOLEAPP_VERSION: string | undefined;
 

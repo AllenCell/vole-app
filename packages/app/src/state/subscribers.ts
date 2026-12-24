@@ -7,16 +7,16 @@ import {
 } from "@aics/vole-core";
 import { shallow } from "zustand/shallow";
 
-import { activeAxisMap, type AxisName } from "../shared/types";
-import { colorArrayToFloats } from "../shared/utils/colorRepresentations";
+import { activeAxisMap, type AxisName } from "../shared/types.js";
+import { colorArrayToFloats } from "../shared/utils/colorRepresentations.js";
 import {
   alphaSliderToImageValue,
   brightnessSliderToImageValue,
   densitySliderToImageValue,
   gammaSliderToImageValues,
-} from "../shared/utils/sliderValuesToImageValues";
-import { select, type useViewerState, type ViewerStore } from "./store";
-import { RenderMode, ViewMode } from "./types";
+} from "../shared/utils/sliderValuesToImageValues.js";
+import { select, type useViewerState, type ViewerStore } from "./store.js";
+import { RenderMode, ViewMode } from "./types.js";
 
 const REF_EQ = { fireImmediately: true };
 const DEEP_EQ = { fireImmediately: true, equalityFn: shallow };

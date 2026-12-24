@@ -1,6 +1,6 @@
 import { mapKeys, mapValues } from "lodash";
 
-import type { MetadataRecord } from "../types";
+import type { MetadataRecord } from "../types.js";
 
 const QUEUE_KEY = "GLOBAL_ENTRY_QUEUE";
 

@@ -1,7 +1,7 @@
 import type { CameraState, ControlPoint } from "@aics/vole-core";
 
-import type { XYZ } from "../shared/types";
-import type { ColorArray } from "../shared/utils/colorRepresentations";
+import type { XYZ } from "../shared/types.js";
+import type { ColorArray } from "../shared/utils/colorRepresentations.js";
 
 export enum ViewMode {
   threeD = "3D",

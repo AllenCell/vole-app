@@ -1,7 +1,7 @@
 import { CaretDownOutlined, CaretUpOutlined } from "@ant-design/icons";
 import React from "react";
 
-import { useRefWithSetter } from "../../../shared/utils/hooks";
+import { useRefWithSetter } from "../../../shared/utils/hooks.js";
 
 import "./styles.css";
 

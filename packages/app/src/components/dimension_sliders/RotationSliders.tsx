@@ -2,18 +2,18 @@ import type { View3d } from "@aics/vole-core";
 import { Button, Space } from "antd";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 
-import type { AxisName } from "../../shared/types";
+import type { AxisName } from "../../shared/types.js";
 import {
   applyMatrix,
   defaultOrientedCamera,
   getRotationAngles,
   rotationMatrix,
   useCameraCallback,
-} from "../../shared/utils/camera";
-import { select, useViewerState } from "../../state/store";
-import { ViewMode } from "../../state/types";
+} from "../../shared/utils/camera.js";
+import { select, useViewerState } from "../../state/store.js";
+import { ViewMode } from "../../state/types.js";
 
-import { DimensionSliderRow } from "./SliderRows";
+import { DimensionSliderRow } from "./SliderRows.js";
 
 /** Convert an angle from degrees to radians */
 const toRadians = (deg: number): number => deg * (Math.PI / 180);

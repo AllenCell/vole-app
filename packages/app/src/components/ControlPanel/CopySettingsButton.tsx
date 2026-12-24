@@ -10,13 +10,13 @@ import {
   singleChannelStateToSnapshot,
   snapshotToChannelStates,
   type StoreSnapshot,
-} from "../../shared/utils/parseSnapshot";
-import { queryPasteDenied } from "../../shared/utils/permissions";
-import { useViewerState } from "../../state/store";
-import type { ChannelState } from "../../state/types";
-import { cloneChannelState } from "../../state/util";
+} from "../../shared/utils/parseSnapshot.js";
+import { queryPasteDenied } from "../../shared/utils/permissions.js";
+import { useViewerState } from "../../state/store.js";
+import type { ChannelState } from "../../state/types.js";
+import { cloneChannelState } from "../../state/util.js";
 
-import { useContextualAlert } from "../shared/ContextualAlert";
+import { useContextualAlert } from "../shared/ContextualAlert.js";
 
 export type CopySettingsButtonProps = {
   imageName?: string;

@@ -3,15 +3,15 @@ import { Collapse, type CollapseProps, List } from "antd";
 import React from "react";
 import { useShallow } from "zustand/shallow";
 
-import type { IsosurfaceFormat } from "../shared/types";
-import type { ColorArray, ColorObject } from "../shared/utils/colorRepresentations";
-import type { ChannelGrouping, ViewerChannelSettings } from "../shared/utils/viewerChannelSettings";
-import { getDisplayName } from "../shared/utils/viewerChannelSettings";
-import { select, useViewerState, type ViewerStore } from "../state/store";
-import type { ChannelState } from "../state/types";
+import type { IsosurfaceFormat } from "../shared/types.js";
+import type { ColorArray, ColorObject } from "../shared/utils/colorRepresentations.js";
+import type { ChannelGrouping, ViewerChannelSettings } from "../shared/utils/viewerChannelSettings.js";
+import { getDisplayName } from "../shared/utils/viewerChannelSettings.js";
+import { select, useViewerState, type ViewerStore } from "../state/store.js";
+import type { ChannelState } from "../state/types.js";
 
-import ChannelsWidgetRow from "./ChannelsWidgetRow";
-import SharedCheckBox from "./shared/SharedCheckBox";
+import ChannelsWidgetRow from "./ChannelsWidgetRow.js";
+import SharedCheckBox from "./shared/SharedCheckBox.js";
 
 /** A quick custom hook to grab a single state field from every channel */
 const useSelectFromAllChannels = <K extends keyof ChannelState>(

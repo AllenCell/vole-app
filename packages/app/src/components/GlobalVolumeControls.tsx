@@ -1,9 +1,9 @@
 import { Checkbox } from "antd";
 import React from "react";
 
-import { select, useViewerState } from "../state/store";
+import { select, useViewerState } from "../state/store.js";
 
-import SliderRow from "./shared/SliderRow";
+import SliderRow from "./shared/SliderRow/index.js";
 
 type GlobalVolumeControlKey = "maskAlpha" | "brightness" | "density" | "levels";
 

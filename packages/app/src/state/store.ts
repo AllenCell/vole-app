@@ -1,13 +1,13 @@
 import { create, type StateCreator } from "zustand";
 import { subscribeWithSelector } from "zustand/middleware";
 
-import { getDefaultChannelColor, getDefaultViewerState } from "../shared/constants";
-import type { ColorArray } from "../shared/utils/colorRepresentations";
-import type { ViewerChannelSettings } from "../shared/utils/viewerChannelSettings";
-import { initializeOneChannelSetting } from "../shared/utils/viewerState";
-import { createResetSlice, type ResetStateSlice } from "./reset";
-import type { ChannelState, ViewerState } from "./types";
-import { validateState, validateStateValue } from "./util";
+import { getDefaultChannelColor, getDefaultViewerState } from "../shared/constants.js";
+import type { ColorArray } from "../shared/utils/colorRepresentations.js";
+import type { ViewerChannelSettings } from "../shared/utils/viewerChannelSettings.js";
+import { initializeOneChannelSetting } from "../shared/utils/viewerState.js";
+import { createResetSlice, type ResetStateSlice } from "./reset.js";
+import type { ChannelState, ViewerState } from "./types.js";
+import { validateState, validateStateValue } from "./util.js";
 
 export type ViewerStateActions = {
   changeViewerSetting: <K extends keyof ViewerState>(key: K, value: Partial<ViewerState[K]>) => void;

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import PlayControls from "../playControls";
+import PlayControls from "../playControls.js";
 
 describe("PlayControls", () => {
   let controls: PlayControls;

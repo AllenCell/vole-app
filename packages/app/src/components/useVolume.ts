@@ -1,10 +1,4 @@
-import {
-  LoadSpec,
-  type RawArrayLoaderOptions,
-  type View3d,
-  type Volume,
-  VolumeLoaderContext,
-} from "@aics/vole-core";
+import { LoadSpec, type RawArrayLoaderOptions, type View3d, type Volume, VolumeLoaderContext } from "@aics/vole-core";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Box3, Vector3 } from "three";
 
@@ -14,15 +8,15 @@ import {
   getDefaultViewerChannelSettings,
   QUEUE_MAX_LOW_PRIORITY_SIZE,
   QUEUE_MAX_SIZE,
-} from "../shared/constants";
-import type { AxisName } from "../shared/types";
-import { useConstructor, useRefWithSetter } from "../shared/utils/hooks";
-import PlayControls from "../shared/utils/playControls";
-import SceneStore from "../shared/utils/sceneStore";
-import type { ChannelGrouping, ViewerChannelSettings } from "../shared/utils/viewerChannelSettings";
-import { makeChannelIndexGrouping } from "../shared/utils/viewerChannelSettings";
-import { select, useViewerState } from "../state/store";
-import { type ChannelState, ViewMode } from "../state/types";
+} from "../shared/constants.js";
+import type { AxisName } from "../shared/types.js";
+import { useConstructor, useRefWithSetter } from "../shared/utils/hooks.js";
+import PlayControls from "../shared/utils/playControls.js";
+import SceneStore from "../shared/utils/sceneStore.js";
+import type { ChannelGrouping, ViewerChannelSettings } from "../shared/utils/viewerChannelSettings.js";
+import { makeChannelIndexGrouping } from "../shared/utils/viewerChannelSettings.js";
+import { select, useViewerState } from "../state/store.js";
+import { type ChannelState, ViewMode } from "../state/types.js";
 
 export type UseVolumeOptions = {
   viewerChannelSettings?: ViewerChannelSettings;

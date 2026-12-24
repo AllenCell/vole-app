@@ -1,6 +1,6 @@
 import { defineProject, mergeConfig } from "vitest/config";
 
-import { sharedConfig } from "../../vitest.config";
+import { sharedConfig } from "../../vitest.config.js";
 
 // Starting from v22, Node adds its own `globalThis.localStorage`. We want to keep `jsdom`'s for testing.
 const [nodeMajor] = process.versions.node.split(".").map(Number);

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import type { AppProps } from "../../app/src/components/App/types";
+import type { AppProps } from "../../app/src/components/App/types.js";
 
 export type AppDataProps = Omit<AppProps, "appHeight" | "canvasMargin">;
 

@@ -1,5 +1,5 @@
-import type { ViewerChannelSetting } from "../../shared/utils/viewerChannelSettings";
-import { ImageType, ImageTypeSnapshot, RenderMode, RenderModeSnapshot, ViewMode, ViewModeSnapshot } from "../types";
+import type { ViewerChannelSetting } from "../../shared/utils/viewerChannelSettings.js";
+import { ImageType, ImageTypeSnapshot, RenderMode, RenderModeSnapshot, ViewMode, ViewModeSnapshot } from "../types.js";
 import type {
   ChannelState,
   ChannelStateSnapshot,
@@ -7,7 +7,7 @@ import type {
   ViewerState,
   ViewerStateSnapshot,
   ViewerStateStringified,
-} from "../types";
+} from "../types.js";
 
 export const DEFAULT_TEST_VIEWER_STATE: ViewerState = {
   viewMode: ViewMode.threeD, // "XY", "XZ", "YZ"

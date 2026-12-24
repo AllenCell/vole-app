@@ -1,9 +1,9 @@
 import React, { type ReactElement } from "react";
 import styled from "styled-components";
 
-import type { LoadDatasetCallback, ProjectEntry } from "../../../types";
+import type { LoadDatasetCallback, ProjectEntry } from "../../../types.js";
 
-import ProjectCard from "./ProjectCard";
+import ProjectCard from "./ProjectCard.js";
 
 type ProjectListProps = {
   projects: ProjectEntry[];

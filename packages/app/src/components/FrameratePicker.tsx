@@ -1,9 +1,9 @@
 import React, { type ReactElement } from "react";
 
-import { isValidFramerate } from "../shared/framerate";
-import { select, useViewerState } from "../state/store";
+import { isValidFramerate } from "../shared/framerate.js";
+import { select, useViewerState } from "../state/store.js";
 
-import NumericInput from "./shared/NumericInput";
+import NumericInput from "./shared/NumericInput/index.js";
 
 const INPUT_ID = "target-framerate-input";
 

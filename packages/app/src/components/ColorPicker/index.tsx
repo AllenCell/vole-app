@@ -3,7 +3,7 @@ import React from "react";
 import { type ColorResult, SketchPicker } from "react-color";
 import type { PresetColor } from "react-color/lib/components/sketch/Sketch";
 
-import type { ColorObject } from "../../shared/utils/colorRepresentations";
+import type { ColorObject } from "../../shared/utils/colorRepresentations.js";
 
 import "./styles.css";
 

@@ -1,10 +1,10 @@
 import type { CameraState, ControlPoint } from "@aics/vole-core";
 import { identity, isEqual } from "lodash";
 
-import { getDefaultCameraState, getDefaultChannelState, getDefaultViewerState } from "../shared/constants";
-import type { XYZ } from "../shared/types";
-import type { ColorArray } from "../shared/utils/colorRepresentations";
-import { removeMatchingProperties, removeUndefinedProperties } from "../shared/utils/datatypes";
+import { getDefaultCameraState, getDefaultChannelState, getDefaultViewerState } from "../shared/constants.js";
+import type { XYZ } from "../shared/types.js";
+import type { ColorArray } from "../shared/utils/colorRepresentations.js";
+import { removeMatchingProperties, removeUndefinedProperties } from "../shared/utils/datatypes.js";
 import type {
   CameraStateSnapshot,
   CameraStateStringified,
@@ -15,7 +15,7 @@ import type {
   ViewerState,
   ViewerStateSnapshot,
   ViewerStateStringified,
-} from "./types";
+} from "./types.js";
 import {
   CameraTransformKeys,
   ChannelStateSnapshotKeys,
@@ -26,7 +26,7 @@ import {
   ViewerStateSnapshotKeys,
   ViewMode,
   ViewModeSnapshot,
-} from "./types";
+} from "./types.js";
 
 const ENCODED_COLON_REGEX = /%3A/g;
 

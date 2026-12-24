@@ -12,24 +12,24 @@ import {
   CONTROL_PANEL_CLOSE_WIDTH,
   getDefaultViewerChannelSettings,
   SCALE_BAR_MARGIN_DEFAULT,
-} from "../../shared/constants";
-import type { IsosurfaceFormat, MetadataRecord, XYZ } from "../../shared/types";
-import { controlPointsToRamp, initializeLut } from "../../shared/utils/controlPointsToLut";
-import { useConstructor } from "../../shared/utils/hooks";
-import useOpenInNewTab from "../../shared/utils/useOpenInNewTab";
-import { findFirstChannelMatch } from "../../shared/utils/viewerChannelSettings";
-import { select, useViewerState } from "../../state/store";
-import { subscribeImageToState, subscribeViewToState } from "../../state/subscribers";
-import { ImageType, type ViewerState, ViewMode } from "../../state/types";
-import useVolume, { ImageLoadStatus } from "../useVolume";
-import type { AppProps, ControlVisibilityFlags, MultisceneUrls, UseImageEffectType } from "./types";
+} from "../../shared/constants.js";
+import type { IsosurfaceFormat, MetadataRecord, XYZ } from "../../shared/types.js";
+import { controlPointsToRamp, initializeLut } from "../../shared/utils/controlPointsToLut.js";
+import { useConstructor } from "../../shared/utils/hooks.js";
+import useOpenInNewTab from "../../shared/utils/useOpenInNewTab.js";
+import { findFirstChannelMatch } from "../../shared/utils/viewerChannelSettings.js";
+import { select, useViewerState } from "../../state/store.js";
+import { subscribeImageToState, subscribeViewToState } from "../../state/subscribers.js";
+import { ImageType, type ViewerState, ViewMode } from "../../state/types.js";
+import useVolume, { ImageLoadStatus } from "../useVolume.js";
+import type { AppProps, ControlVisibilityFlags, MultisceneUrls, UseImageEffectType } from "./types.js";
 
-import ControlPanel from "../ControlPanel";
-import { useErrorAlert } from "../ErrorAlert";
-import StyleProvider from "../StyleProvider";
-import Toolbar from "../Toolbar";
-import CellViewerCanvasWrapper from "../ViewerCanvasWrapper";
-import ChannelUpdater from "./ChannelUpdater";
+import ControlPanel from "../ControlPanel/index.js";
+import { useErrorAlert } from "../ErrorAlert/index.js";
+import StyleProvider from "../StyleProvider/index.js";
+import Toolbar from "../Toolbar/index.js";
+import CellViewerCanvasWrapper from "../ViewerCanvasWrapper/index.js";
+import ChannelUpdater from "./ChannelUpdater.js";
 
 import "../../assets/styles/globals.css";
 import "./styles.css";

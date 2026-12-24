@@ -4,6 +4,7 @@ import React, { type ReactElement, useCallback, useEffect, useState } from "reac
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { v4 as uuidv4 } from "uuid";
 
+import { FlexRowAlignCenter } from "../../../app/src/components/shared/utils.js";
 import {
   ImageViewerApp,
   parseViewerUrlParams,
@@ -11,21 +12,20 @@ import {
   viewerMessageToParams,
   writeMetadata,
   writeScenes,
-} from "../../../app/src";
-import { FlexRowAlignCenter } from "../../../app/src/components/shared/utils";
-import { getDefaultViewerChannelSettings } from "../../../app/src/shared/constants";
-import { isSessionSnapshot, snapshotToViewerChannelSettings } from "../../../app/src/shared/utils/parseSnapshot";
-import { select, useViewerState } from "../../../app/src/state/store";
-import type { ViewerState } from "../../../app/src/state/types";
-import { VOLEAPP_VERSION, VOLECORE_VERSION } from "../constants";
-import type { AppDataProps } from "../types";
-import { encodeImageUrlProp } from "../utils/urls";
+} from "../../../app/src/index.js";
+import { getDefaultViewerChannelSettings } from "../../../app/src/shared/constants.js";
+import { isSessionSnapshot, snapshotToViewerChannelSettings } from "../../../app/src/shared/utils/parseSnapshot.js";
+import { select, useViewerState } from "../../../app/src/state/store.js";
+import type { ViewerState } from "../../../app/src/state/types.js";
+import { VOLEAPP_VERSION, VOLECORE_VERSION } from "../constants.js";
+import type { AppDataProps } from "../types.js";
+import { encodeImageUrlProp } from "../utils/urls.js";
 
-import { type ErrorAlertDescription, useErrorAlert } from "../../../app/src/components/ErrorAlert";
-import Header, { HEADER_HEIGHT_PX } from "./Header";
-import HelpDropdown from "./HelpDropdown";
-import LoadModal from "./Modals/LoadModal";
-import ShareModal from "./Modals/ShareModal";
+import { type ErrorAlertDescription, useErrorAlert } from "../../../app/src/components/ErrorAlert/index.js";
+import Header, { HEADER_HEIGHT_PX } from "./Header.js";
+import HelpDropdown from "./HelpDropdown.js";
+import LoadModal from "./Modals/LoadModal.js";
+import ShareModal from "./Modals/ShareModal.js";
 
 const MSG_ORIGIN_PARAM = "msgorigin";
 const COLLECTION_ID_PARAM = "collectionid";

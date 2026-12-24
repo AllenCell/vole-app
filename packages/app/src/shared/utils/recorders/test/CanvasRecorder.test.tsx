@@ -1,6 +1,6 @@
 import { describe, expect, it, type Mock, vi } from "vitest";
 
-import CanvasRecorder, { DEFAULT_RECORDING_OPTIONS, type RecordingOptions } from "../CanvasRecorder";
+import CanvasRecorder, { DEFAULT_RECORDING_OPTIONS, type RecordingOptions } from "../CanvasRecorder.js";
 
 type MockOrReal<T extends (...args: any[]) => any> = Mock<T> | T;
 

@@ -4,11 +4,11 @@ import { Button, Card, InputNumber, Space, Tooltip } from "antd";
 import React, { type ReactElement, useCallback, useEffect, useRef, useState } from "react";
 import type { Crop } from "react-image-crop";
 
-import { TOOLTIP_TRIGGER } from "../../../shared/constants";
-import { FlexColumn, FlexRow, FlexRowAlignCenter, VisuallyHidden } from "../../shared/utils";
-import { useViewportDimensions } from "./utils";
+import { TOOLTIP_TRIGGER } from "../../../shared/constants.js";
+import { FlexColumn, FlexRow, FlexRowAlignCenter, VisuallyHidden } from "../../shared/utils.js";
+import { useViewportDimensions } from "./utils.js";
 
-import { SettingsContainer, SettingsItem } from "../../shared/SettingsContainer";
+import { SettingsContainer, SettingsItem } from "../../shared/SettingsContainer.js";
 
 import styles from "./styles.module.css";
 

@@ -8,7 +8,7 @@ import {
   RELATIVE_BASENAME,
   resolveBasename,
   tryRemoveHashRouting,
-} from "../gh_route_utils";
+} from "../gh_route_utils.js";
 
 describe("Route utils", () => {
   describe("convertUrlToQueryStringPath", () => {

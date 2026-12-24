@@ -1,0 +1,1 @@
+import{c as e}from"./gh_route_utils-NXpBQIjN.js";import{n as t,t as n}from"./basedecoder-CISb8V4Z.js";var r;e((()=>{t(),r=class extends n{decodeBlock(e){return e}}}))();export{r as default};

@@ -1,0 +1,1 @@
+import{c as e}from"./gh_route_utils-NXpBQIjN.js";import{n as t,t as n}from"./pako.esm-BFCi5T-q.js";import{n as r,t as i}from"./basedecoder-CISb8V4Z.js";var a;e((()=>{t(),r(),a=class extends i{decodeBlock(e){return n(new Uint8Array(e)).buffer}}}))();export{a as default};

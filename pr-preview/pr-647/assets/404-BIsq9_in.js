@@ -1,0 +1,1 @@
+import{n as e,r as t,s as n}from"./gh_route_utils-NXpBQIjN.js";n((()=>{t(),window.onload=()=>{document.body.innerHTML=``};var n=window.location,r=new URL(n.toString()),i=e(r);n.replace(i),console.log(`Redirecting to `+i.toString())}))();

@@ -41,7 +41,15 @@ describe("prettier import sorting order", () => {
   });
 
   it("separates non-JS imports", () => {
-    const files = ["styles.css", "styles.module.css", "file.json", "icon.svg", "image.png"];
+    const files = [
+      "styles.css",
+      "styles.module.css",
+      "file.json",
+      "file.json?raw",
+      "icon.svg",
+      "icon.svg?svg",
+      "image.png",
+    ];
     const folders = [
       "./",
       "../",

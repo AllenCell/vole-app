@@ -61,7 +61,7 @@ export default defineConfig([
       "import-x/resolver-next": [createTypeScriptImportResolver({ alwaysTryTypes: true })],
       n: {
         typescriptExtensionMap: [
-          [".ts", ".  js"],
+          [".ts", ".js"],
           [".tsx", ".js"],
           [".jsx", ".js"],
         ],
